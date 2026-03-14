@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
 
   /* Fonts */
-  --font-sans: var(--font-google-sans);
+  --font-sans: var(--font-google-sans), "sans-serif";
   --font-mono: var(--font-geist-mono);
 
   --color-sidebar-ring: var(--sidebar-ring);
