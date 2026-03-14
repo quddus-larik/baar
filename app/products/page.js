@@ -9,12 +9,211 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { category } from "@/config/data";
 import Link from "next/link";
+import { useMemo } from "react";
+import {
+  LayoutGrid,
+  List,
+  ChevronDown,
+  CheckCircle,
+  Package,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Heart } from "lucide-react";
+
+const initialProducts = [
+  {
+    id: 1,
+    category: "Mobile accessory",
+    brand: "Canon Cmera",
+    model: "EOS 2000, Black 10x zoom",
+    price: 998.0,
+    originalPrice: 1128.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
+    imageUrl: "",
+  },
+  {
+    id: 2,
+    category: "Mobile accessory",
+    brand: "GoPro",
+    model: "HERO6 4K Action Camera - Black",
+    price: 998.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
+    imageUrl: "",
+  },
+  {
+    id: 3,
+    category: "Mobile accessory",
+    brand: "GoPro",
+    model: "HERO6 4K Action Camera - Black",
+    price: 998.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
+    imageUrl: "",
+  },
+  {
+    id: 4,
+    category: "Mobile accessory",
+    brand: "GoPro",
+    model: "HERO6 4K Action Camera - Black",
+    price: 998.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
+    imageUrl: "",
+  },
+  {
+    id: 5,
+    category: "Mobile accessory",
+    brand: "GoPro",
+    model: "HERO6 4K Action Camera - Black",
+    price: 998.0,
+    originalPrice: 1128.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
+    imageUrl: "",
+  },
+  {
+    id: 6,
+    category: "Mobile accessory",
+    brand: "GoPro",
+    model: "HERO6 4K Action Camera - Black",
+    price: 998.0,
+    rating: 7.5,
+    orders: 154,
+    freeShipping: true,
+    description:
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
+    imageUrl: "",
+  },
+];
+
+export function Products() {
+  const products = useMemo(() => initialProducts, []);
+
+  return (
+    <div className="space-y-6">
+      <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-2 rounded-xs mt-3">
+        <CardContent>
+          <span>
+            {products.length.toLocaleString()} items in Mobile accessory
+          </span>
+        </CardContent>
+        <CardContent className="flex items-center gap-2 sm:gap-4">
+          
+          <div className="flex items-center gap-2">
+            <Checkbox id="verified-only" />
+            <label htmlFor="verified-only">Verified only</label>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="text-sm">
+                Featured <ChevronDown className="h-4 w-4 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Price: Low to High</DropdownMenuItem>
+              <DropdownMenuItem>Price: High to Low</DropdownMenuItem>
+              <DropdownMenuItem>Rating</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <ButtonGroup>
+            <Button variant="outline" size="icon" className="p-0">
+              <LayoutGrid className="h-5 w-5" />
+            </Button>
+            <Button variant="outline" size="icon" className="p-0">
+              <List className="h-5 w-5" />
+            </Button>
+          </ButtonGroup>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-6 mb-8">
+        {products.map((product) => (
+          <Card
+            key={product.id}
+            className="grid grid-cols-3 gap-6 p-4 rounded-xs"
+          >
+            <CardContent className="p-0">
+              <div className="flex items-center justify-center border border-gray-100 h-52 rounded-xs">
+                <Package className="h-12 w-12 text-gray-300" />
+              </div>
+            </CardContent>
+            <CardContent className="p-0 flex flex-col col-span-2 justify-start">
+              <Button size="logo-lg" className="self-end p-2" variant="outline"><Heart className="text-indigo-600" /></Button>
+              <div className="space-y-2.5 w-full">
+                <h3 className="text-lg font-medium leading-tight">
+                  {product.brand} {product.model}
+                </h3>
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-3xl font-semibold">
+                    ${product.price.toFixed(2)}
+                  </span>
+                  {product.originalPrice && (
+                    <span className="text-xl text-gray-400 line-through">
+                      ${product.originalPrice.toFixed(2)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-lg font-semibold text-gray-900">
+                      {product.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  
+                  <span className="flex items-center gap-1.5"><div className="h-2 w-2 bg-gray-300 rounded-full"/> {product.orders.toLocaleString()} orders</span>
+                  {product.freeShipping && (
+                    <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
+                      <div className="h-2 w-2 bg-gray-300 rounded-full"/>
+                      Free Shipping
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {product.description}
+                </p>
+              </div>
+              <Button variant="link" className="self-start p-0 text-indigo-500">
+                View details
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Page() {
   return (
-    <div className="w-full h-svh flex gap-5 px-24">
+    <div className="w-full flex gap-5 px-24">
       {/* Sidebar */}
-      <div className="w-64 space-y-0.5">
+      <div className="w-64 space-y-0.5 sticky">
         {/* Categories */}
         <Accordion type="single" collapsible defaultValue="categories">
           <AccordionItem value="categories">
@@ -56,13 +255,14 @@ export default function Page() {
                 </FieldGroup>
               </div>
             </AccordionContent>
-
           </AccordionItem>
         </Accordion>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1"></div>
+      <div className="flex-1">
+        <Products />
+      </div>
     </div>
   );
 }
