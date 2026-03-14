@@ -1,7 +1,10 @@
+import Footer from "@/components/custom/footer";
 import "./globals.css";
 import { Navbar } from "@/components/custom/nav";
 import { SecondaryNav } from "@/components/custom/secondaryNav";
 import { Google_Sans } from "next/font/google"
+import Newsletter from "@/components/custom/newsletter";
+import { Brudcrumber } from "@/components/custom/brudcrumber";
 
 export const metadata = {
   title: "Create Next App",
@@ -21,7 +24,10 @@ export default function RootLayout({ children }) {
       >
         <Navbar />
         <SecondaryNav/>
+        <Brudcrumber />
         {children}
+        <Newsletter />
+        <Footer />
       </body>
     </html>
   );
