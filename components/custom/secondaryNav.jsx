@@ -1,4 +1,4 @@
-import { Menu, ChevronDown } from "lucide-react"
+import { Menu, ChevronDown } from "lucide-react";
 
 import {
   Select,
@@ -6,16 +6,16 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
+import { countries } from "@/config/data";
+import { Label } from "../ui/label";
 
 export function SecondaryNav() {
   return (
     <div className="w-full border-b bg-muted/40">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-6 text-sm">
-
         {/* Left Menu */}
         <div className="flex items-center gap-6">
-
           <button className="flex items-center gap-2 font-medium">
             <Menu size={18} />
             All category
@@ -30,41 +30,43 @@ export function SecondaryNav() {
             Help
             <ChevronDown size={16} />
           </button>
-
         </div>
 
         {/* Right Menu */}
         <div className="flex items-center gap-6">
-
           {/* Language + Currency */}
-          <Select defaultValue="en-usd">
-            <SelectTrigger className="h-8 w-[140px] border-none bg-transparent shadow-none">
+          <Select defaultValue="us-usd">
+            <SelectTrigger className="h-8 max-w-[210px] font-medium border-none bg-transparent shadow-none">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="en-usd">English, USD</SelectItem>
-              <SelectItem value="fr-eur">French, EUR</SelectItem>
-              <SelectItem value="de-eur">German, EUR</SelectItem>
+              {countries.map((itm, idx) => (
+                <SelectItem value={itm.value}>
+                  {itm.title}, {itm.currency.toUpperCase()}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
-          {/* Ship To */}
-          <Select defaultValue="de">
-            <SelectTrigger className="h-8 w-[120px] border-none bg-transparent shadow-none">
-              <SelectValue placeholder="Ship to" />
-            </SelectTrigger>
-
-            <SelectContent>
-              <SelectItem value="de">🇩🇪 Germany</SelectItem>
-              <SelectItem value="us">🇺🇸 United States</SelectItem>
-              <SelectItem value="bd">🇧🇩 Bangladesh</SelectItem>
-            </SelectContent>
-          </Select>
-
+          <span className="w-full flex items-center justify-center">
+            <Label>Ship to</Label>
+            {/* Ship To */}
+            <Select defaultValue="us-usd">
+              <SelectTrigger className="h-8 w-fit border-none bg-transparent shadow-none">
+                <SelectValue placeholder="Ship to" />
+              </SelectTrigger>
+              <SelectContent>
+                {countries.map((itm, idx) => (
+                  <SelectItem value={itm.value}>
+                    <img src={itm.url} className="h-4" />
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </span>
         </div>
-
       </div>
     </div>
-  )
+  );
 }
