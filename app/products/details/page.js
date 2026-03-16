@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import {
   Star,
   MessageCircle,
@@ -12,145 +12,153 @@ import {
   CheckCircle2,
   Globe,
   Heart,
-  Shirt
-} from "lucide-react"
+  Shirt,
+} from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { ShieldCheck } from "lucide-react";
 
-function PriceTier({ price, qty }) {
+function PriceTier({ price, qty, priceClassName }) {
   return (
     <div className="flex-1 text-center">
-      <p className="text-lg font-bold text-red-600">{price}</p>
+      <p className={`text-lg font-bold ${priceClassName ?? "text-red-500"}`}>{price}</p>
       <p className="text-xs text-muted-foreground">{qty}</p>
     </div>
-  )
+  );
 }
 
 export default function Page() {
   return (
-    <div className="bg-muted/40 min-h-screen py-8 px-4">
-      <div className="max-w-7xl mx-auto space-y-6">
-
+    <div className="bg-muted/40 min-h-screen py-8 px-20">
+      <div className="mx-auto space-y-3">
         {/* TOP SECTION */}
-        <div className="grid lg:grid-cols-[1fr_1.2fr_0.8fr] gap-6">
-
-          {/* IMAGES */}
-          <Card className="rounded-xs">
-            <CardContent className="p-6 space-y-4">
-              <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                <Shirt className="w-32 h-32 text-muted-foreground" />
-              </div>
-              <div className="grid grid-cols-5 gap-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="aspect-square rounded-md bg-muted flex items-center justify-center"
-                  >
-                    <Shirt className="w-6 h-6 text-muted-foreground" />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* PRODUCT INFO */}
-          <div className="space-y-4">
-            <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 w-fit">
-              <CheckCircle2 className="w-4 h-4 mr-1" />
-              In stock
-            </Badge>
-
-            <h1 className="text-2xl font-semibold leading-snug">
-              Mens Long Sleeve T-shirt Cotton Base Layer Slim Muscle
-            </h1>
-
-            {/* RATING */}
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                ))}
-                <Star className="w-4 h-4 fill-muted text-muted" />
-                <span className="ml-1 font-semibold text-foreground">9.3</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <MessageCircle className="w-4 h-4" /> 32 reviews
-              </div>
-              <div className="flex items-center gap-1">
-                <ShoppingBag className="w-4 h-4" /> 154 sold
+        <div className="w-full grid grid-cols-1">
+          <Card className="w-full flex flex-row gap-4 rounded-xs p-2">
+            {/* IMAGES */}
+            <div className="rounded-xs flex-2 p-1">
+              <div className="p-1 space-y-4">
+                <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
+                  <Shirt className="w-32 h-32 text-muted-foreground" />
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="aspect-square rounded-md bg-muted flex items-center justify-center"
+                    >
+                      <Shirt className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* PRICE TIERS */}
-            <Card className="rounded-xs border-red-200 bg-red-50">
-              <CardContent className="p-4 flex items-center gap-4">
-                <PriceTier price="$98.00" qty="50–100 pcs" />
-                <div className="h-10 w-px bg-border" />
-                <PriceTier price="$90.00" qty="100–700 pcs" />
-                <div className="h-10 w-px bg-border" />
-                <PriceTier price="$78.00" qty="700+ pcs" />
-              </CardContent>
-            </Card>
+            <div className="space-y-4">
+              <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 w-fit mt-2">
+                <CheckCircle2 className="w-4 h-4 mr-1" />
+                In stock
+              </Badge>
 
-            {/* SPECS */}
-            <Card className="rounded-x">
-              <CardContent className="p-4 grid grid-cols-[140px_1fr] gap-y-2 text-sm">
-                <span className="text-muted-foreground">Price</span>
-                <span className="font-medium">Negotiable</span>
+              <h1 className="text-2xl font-semibold leading-snug">
+                Mens Long Sleeve T-shirt Cotton Base Layer Slim Muscle
+              </h1>
 
-                <span className="text-muted-foreground">Type</span>
-                <span>Classic shoes</span>
-
-                <span className="text-muted-foreground">Material</span>
-                <span>Plastic material</span>
-
-                <span className="text-muted-foreground">Design</span>
-                <span>Modern nice</span>
-
-                <span className="text-muted-foreground">Customization</span>
-                <span>Custom logo & packaging</span>
-
-                <span className="text-muted-foreground">Protection</span>
-                <span>Refund Policy</span>
-
-                <span className="text-muted-foreground">Warranty</span>
-                <span>2 years full warranty</span>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* SUPPLIER CARD */}
-          <Card className="rounded-x">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Supplier</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <div className="font-semibold">Guanjoi Trading LLC</div>
-
-              <div className="space-y-2 text-muted-foreground">
-                <div>Germany, Berlin</div>
-                <div>Verified Seller</div>
+              {/* RATING */}
+              <div className="flex items-center gap-6 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
-                  <Globe className="w-4 h-4" /> Worldwide shipping
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className="w-4 h-4 fill-amber-400 text-amber-400"
+                    />
+                  ))}
+                  <Star className="w-4 h-4 fill-muted text-muted" />
+                  <span className="ml-1 font-semibold text-foreground">
+                    9.3
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <MessageCircle className="w-4 h-4" /> 32 reviews
+                </div>
+                <div className="flex items-center gap-1">
+                  <ShoppingBag className="w-4 h-4" /> 154 sold
                 </div>
               </div>
 
-              <Button className="w-full">Send inquiry</Button>
-              <Button variant="outline" className="w-full">
-                Seller profile
-              </Button>
-
-              <div className="flex justify-center pt-2">
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <Heart className="w-4 h-4" /> Save for later
-                </Button>
+              {/* PRICE TIERS */}
+              <div className="rounded-xs border-orange-400 bg-orange-50">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <PriceTier price="$98.00" qty="50–100 pcs" />
+                  <div className="h-10 w-px bg-border" />
+                  <PriceTier price="$90.00" qty="100–700 pcs" priceClassName={"text-black"} />
+                  <div className="h-10 w-px bg-border" />
+                  <PriceTier price="$78.00" qty="700+ pcs" priceClassName={"text-black"} />
+                </CardContent>
               </div>
-            </CardContent>
+
+              {/* SPECS */}
+              <div >
+                <div className="p-4 grid grid-cols-[180px_1fr] gap-y-2 text-sm">
+                  <span className="text-muted-foreground">Price</span>
+                  <span className="font-medium">Negotiable</span>
+                  
+                  <Separator />
+                  <Separator />
+
+                  <span className="text-muted-foreground">Type</span>
+                  <span>Classic shoes</span>
+
+                  <span className="text-muted-foreground">Material</span>
+                  <span>Plastic material</span>
+
+                  <span className="text-muted-foreground">Design</span>
+                  <span>Modern nice</span>
+
+                  <Separator />
+                  <Separator />
+
+                  <span className="text-muted-foreground">Customization</span>
+                  <span>Custom logo & packaging</span>
+
+                  <span className="text-muted-foreground">Protection</span>
+                  <span>Refund Policy</span>
+
+                  <span className="text-muted-foreground">Warranty</span>
+                  <span>2 years full warranty</span>
+                </div>
+              </div>
+            </div>
+            {/* SUPPLIER CARD */}
+            <Card className="rounded-xs">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Supplier</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 text-sm">
+                <div className="font-semibold">Guanjoi Trading LLC</div>
+
+                <div className="space-y-2 text-muted-foreground">
+                  <div className="flex items-center gap-2"><img src="/flags/DE@2x.png" className="h-4" /> Germany, Berlin</div>
+                  <div className="flex items-center gap-2"><ShieldCheck className="size-4"/> Verified Seller</div>
+                  <div className="flex items-center gap-2"><Globe className="size-4" /> Worldwide shipping</div>
+                </div>
+
+                <Button className="w-full">Send inquiry</Button>
+                <Button variant="outline" className="w-full">
+                  Seller profile
+                </Button>
+
+              </CardContent>
+                <div className="flex justify-center pt-2">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <Heart className="w-4 h-4" /> Save for later
+                  </Button>
+                </div>
+            </Card>
           </Card>
         </div>
 
         {/* TABS + SIDE LIST */}
         <div className="grid lg:grid-cols-[1fr_320px] gap-6">
-
-          <Card className="rounded-x">
+          <Card className="rounded-xs">
             <CardContent className="p-6">
               <Tabs defaultValue="description">
                 <TabsList variant="line" className="grid grid-cols-4 w-full">
@@ -160,10 +168,14 @@ export default function Page() {
                   <TabsTrigger value="seller">About seller</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="description" className="pt-6 space-y-6 text-sm text-muted-foreground leading-relaxed">
+                <TabsContent
+                  value="description"
+                  className="pt-6 space-y-6 text-sm text-muted-foreground leading-relaxed"
+                >
                   <p>
                     High-quality cotton base layer designed for comfort and
-                    durability. Slim muscle fit suitable for casual and sports wear.
+                    durability. Slim muscle fit suitable for casual and sports
+                    wear.
                   </p>
 
                   <div className="grid grid-cols-2 gap-4 border rounded-lg p-4 bg-muted/40">
@@ -179,7 +191,7 @@ export default function Page() {
                       "Premium breathable fabric",
                       "Comfort stretch fit",
                       "Machine washable",
-                      "Long-lasting color"
+                      "Long-lasting color",
                     ].map((f, i) => (
                       <li key={i} className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -243,8 +255,7 @@ export default function Page() {
             Shop now
           </Button>
         </div>
-
       </div>
     </div>
-  )
+  );
 }
