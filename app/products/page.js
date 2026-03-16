@@ -205,6 +205,7 @@ function Products() {
                     {product.brand} {product.model}
                   </h3>
                 )}
+
                 <div className="flex items-baseline gap-2.5">
                   <span className="text-3xl font-semibold">
                     ${product.price.toFixed(2)}
@@ -216,27 +217,31 @@ function Products() {
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-lg font-semibold text-gray-900">
-                      {product.rating.toFixed(1)}
-                    </span>
+                  <div className="w-full flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-lg font-semibold text-gray-900">
+                        {product.rating.toFixed(1)}
+                      </span>
+                    </div>
+                    {!isGrid && (
+                      <div className="w-full flex items-center gap-2">
+                        <span className="flex items-center gap-1.5">
+                          <div className="h-2 w-2 bg-gray-300 rounded-full" />{" "}
+                          {product.orders.toLocaleString()} orders
+                        </span>
+                        {product.freeShipping && (
+                          <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
+                            <div className="h-2 w-2 bg-gray-300 rounded-full" />
+                            Free Shipping
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                   {!isGrid && (
-                    <div>
-                      <span className="flex items-center gap-1.5">
-                        <div className="h-2 w-2 bg-gray-300 rounded-full" />{" "}
-                        {product.orders.toLocaleString()} orders
-                      </span>
-                      {product.freeShipping && (
-                        <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
-                          <div className="h-2 w-2 bg-gray-300 rounded-full" />
-                          Free Shipping
-                        </div>
-                      )}
-                      <p className="text-sm text-gray-500 leading-relaxed">
-                        {product.description}
-                      </p>
-                    </div>
+                    <p className="text-sm text-gray-500 leading-relaxed">
+                      {product.description}
+                    </p>
                   )}
                   {isGrid && (
                     <h3 className="text-lg font-medium leading-tight">
