@@ -13,7 +13,8 @@ export const metadata = {
 
 const googleSans = Google_Sans({
   variable: "--font-google-sans",
-  subsets: ["latin"]
+  subsets: ["latin"],
+  adjustFontFallback: false
 })
 
 export default function RootLayout({ children }) {
