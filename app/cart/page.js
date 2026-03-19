@@ -30,51 +30,81 @@ export default function CartPage() {
           <Card className="flex-1 rounded-xs p-4">
             <CardContent className="px-1 flex flex-col gap-6">
               {cartItems.map((item) => (
-                <>
-                  <div key={item.id} className="flex gap-4">
-                    {/* Logo Box */}
-                    <div className="w-24 h-24 rounded-lg border flex items-center justify-center bg-muted">
-                      LOGO
-                    </div>
+                <div key={item.id} className="flex flex-col">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                    {/* Left Section */}
+                    <div className="flex gap-4">
+                      {/* Product Image */}
+                      <div className="w-24 h-24 rounded-lg border flex items-center justify-center bg-muted shrink-0">
+                        LOGO
+                      </div>
 
-                    {/* Info */}
-                    <div className="flex-1 flex flex-col gap-2">
-                      <p className="font-medium">{item.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Size: medium, Color: blue, Material: plastic
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Seller: Store Name
-                      </p>
+                      {/* Product Info */}
+                      <div className="flex flex-col gap-2">
+                        <p className="font-medium">{item.title}</p>
 
-                      <div className="flex gap-3 mt-2">
-                        <Button variant="destructive" size="sm">
-                          Remove
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          Save for later
-                        </Button>
+                        <p className="text-sm text-muted-foreground">
+                          Size: medium, Color: blue, Material: plastic
+                        </p>
+
+                        <p className="text-sm text-muted-foreground">
+                          Seller: Store Name
+                        </p>
+
+                        <div className="flex gap-3 mt-2">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => removeFromCart(item.id)}
+                          >
+                            Remove
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => saveForLater(item.id)}
+                          >
+                            Save for later
+                          </Button>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Price + Qty */}
-                    <div className="flex flex-col items-end gap-2">
-                      <p className="font-semibold">${item.price}</p>
+                    {/* Right Section */}
+                    <div className="flex md:flex-col items-end justify-between md:justify-start gap-3">
+                      <p className="font-semibold text-lg">
+                        ${item.price.toFixed(2)}
+                      </p>
+
                       <ButtonGroup>
-                        <Button variant="outline" size="icon-sm">
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() =>
+                            updateQty(item.id, Math.max(1, item.qty - 1))
+                          }
+                        >
                           <Minus />
                         </Button>
+
                         <Button variant="outline" size="icon-sm">
                           {item.qty}
                         </Button>
-                        <Button variant="outline" size="icon-sm">
+
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => updateQty(item.id, item.qty + 1)}
+                        >
                           <Plus />
                         </Button>
                       </ButtonGroup>
                     </div>
                   </div>
+
                   <Separator />
-                </>
+                </div>
               ))}
 
               <div className="flex justify-between">
