@@ -12,7 +12,7 @@ import { Label } from "../ui/label";
 
 export function SecondaryNav() {
   return (
-    <div className="w-full border-b bg-muted/40">
+    <div className="w-full border-b bg-muted/40 hidden md:block">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-6 text-sm">
         {/* Left Menu */}
         <div className="flex items-center gap-6">

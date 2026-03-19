@@ -1,4 +1,4 @@
-import { ShoppingCart, MessageSquare, Heart, User } from "lucide-react";
+import { ShoppingCart, MessageSquare, Heart, User, Menu } from "lucide-react";
 import { ButtonGroup } from "../ui/button-group";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -10,26 +10,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { Search } from "lucide-react";
 
 export function Navbar() {
   const navData = {
     navItems: [
-      {
-        title: "Profile",
-        icon: <User size={20} />,
-      },
-      {
-        title: "Message",
-        icon: <MessageSquare size={20} />,
-      },
-      {
-        title: "Orders",
-        icon: <Heart size={20} />,
-      },
-      {
-        title: "My Cart",
-        icon: <ShoppingCart size={20} />,
-      },
+      { title: "Profile", icon: <User size={20} /> },
+      { title: "Message", icon: <MessageSquare size={20} /> },
+      { title: "Orders", icon: <Heart size={20} /> },
+      { title: "My Cart", icon: <ShoppingCart size={20} /> },
     ],
     categories: [
       { label: "Mobile", value: "mobile" },
@@ -39,52 +28,85 @@ export function Navbar() {
   };
 
   return (
-    <div className="h-[86px] px-24 bg-accent py-4 flex items-center justify-between gap-20">
-      
-      {/* Logo */}
-      <div className="flex items-center gap-2 shrink-0">
-        <img src="/logo/elogo.svg" alt="logo" />
-        <p className="text-2xl font-semibold">Brand</p>
+    <>
+      {/* ================= DESKTOP NAVBAR ================= */}
+      <div className="hidden md:flex h-[86px] px-24 bg-accent py-4 items-center justify-between gap-20">
+        {/* Logo */}
+        <div className="flex items-center gap-2 shrink-0">
+          <img src="/logo/elogo.svg" alt="logo" className="h-10" />
+          <p className="text-2xl font-semibold">Brand</p>
+        </div>
+
+        {/* Search */}
+        <div className="w-full max-w-2xl">
+          <ButtonGroup className="w-full">
+            <Input placeholder="Search products..." />
+
+            <Select>
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Category" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectGroup>
+                  {navData.categories.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+
+            <Button className="px-6">Search</Button>
+          </ButtonGroup>
+        </div>
+
+        {/* Navigation Icons */}
+        <div className="flex items-center gap-6">
+          {navData.navItems.map((item) => (
+            <div
+              key={item.title}
+              className="flex flex-col items-center text-sm cursor-pointer hover:text-primary"
+            >
+              {item.icon}
+              <span>{item.title}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="w-full max-w-2xl">
-        <ButtonGroup className="w-full">
-          <Input placeholder="Search products..." />
+      {/* ================= MOBILE NAVBAR ================= */}
+      <div className="md:hidden h-[64px] px-4 bg-accent flex items-center shadow-sm">
+        {/* Left — Menu */}
+        <button className="p-2 hover:bg-muted rounded-md">
+          <Menu size={26} />
+        </button>
 
-          <Select>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Category" />
-            </SelectTrigger>
+        {/* Center — Logo */}
+        <div className="flex items-center gap-2 flex-1">
+          <img src="/logo/elogo.svg" alt="logo" className="h-8" />
+          <p className="text-xl font-semibold text-primary">Brand</p>
+        </div>
 
-            <SelectContent>
-              <SelectGroup>
-                {navData.categories.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-
-          <Button className="px-6">Search</Button>
-        </ButtonGroup>
+        {/* Right — Icons */}
+        <div className="flex items-center gap-4">
+          <button className="p-2 hover:bg-muted rounded-md">
+            <ShoppingCart size={24} />
+          </button>
+          <button className="p-2 hover:bg-muted rounded-md">
+            <User size={24} />
+          </button>
+        </div>
       </div>
-
-      {/* Navigation Icons */}
-      <div className="flex items-center gap-6">
-        {navData.navItems.map((item) => (
-          <div
-            key={item.title}
-            className="flex flex-col items-center text-sm cursor-pointer hover:text-primary"
-          >
-            {item.icon}
-            <span>{item.title}</span>
-          </div>
-        ))}
+      <div className="md:hidden h-[64px] px-4 bg-accent flex items-center shadow-sm">
+        <div className="w-full max-w-2xl">
+          <ButtonGroup className="w-full">
+            <Button size="icon" variant="outline"><Search /></Button>
+            <Input placeholder="Search products..." />
+          </ButtonGroup>
+        </div>
       </div>
-
-    </div>
+    </>
   );
 }
