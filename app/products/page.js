@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { category } from "@/config/data";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { LayoutGrid, List, ChevronDown, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -113,7 +113,6 @@ const initialProducts = [
 ];
 
 function Products() {
-  const products = useMemo(() => initialProducts, []);
   const [isGrid, setIsGrid] = useState(false);
 
   const handleChangeLayout = (layout) => {
@@ -125,7 +124,7 @@ function Products() {
       <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-2 rounded-xs mt-3">
         <CardContent>
           <span>
-            {products.length.toLocaleString()} items in Mobile accessory
+            {initialProducts.length.toLocaleString()} items in Mobile accessory
           </span>
         </CardContent>
         <CardContent className="flex items-center gap-2 sm:gap-4">
@@ -168,9 +167,12 @@ function Products() {
 
       <div className="w-full flex gap-2 items-center">
         {[1, 1, 1, 1, 1].map((itm, idx) => (
-          <div class="flex items-center justify-between gap-4 py-2 px-2 border rounded-xs text-gray-700 text-xs">
+          <div
+            key={`rating-${idx}`}
+            className="flex items-center justify-between gap-4 py-2 px-2 border rounded-xs text-gray-700 text-xs"
+          >
             3 star
-            <button class="text-gray-500 hover:text-gray-700 cursor-pointer">
+            <button className="text-gray-500 hover:text-gray-700 cursor-pointer">
               <X className="size-4" />
             </button>
           </div>
@@ -183,7 +185,7 @@ function Products() {
       <div
         className={`grid ${isGrid ? "grid-cols-3" : "grid-cols-1"} gap-6 mb-8`}
       >
-        {products.map((product) => (
+        {initialProducts.map((product) => (
           <Card
             key={product.id}
             className={`grid ${isGrid ? "grid-rows-1" : "grid-cols-3"} gap-6 p-4 rounded-xs`}
@@ -386,18 +388,21 @@ export default function Page() {
         <Accordion
           type="single"
           collapsible
-          defaultValue="brands"
+          defaultValue="condition"
           className="border-t border-gray-400"
         >
-          <AccordionItem value="brands">
+          <AccordionItem value="condition">
             <AccordionTrigger>Condition</AccordionTrigger>
 
             <AccordionContent>
               <RadioGroup className="flex flex-col gap-2 px-2 py-1">
                 {category.map((item, idx) => (
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem value={item.title} id={item.title} />
-                    <Label htmlFor={item.title}>{item.title}</Label>
+                  <div key={`condition-${idx}`} className="flex items-center gap-3">
+                    <RadioGroupItem
+                      value={item.title}
+                      id={`condition-${idx}`}
+                    />
+                    <Label htmlFor={`condition-${idx}`}>{item.title}</Label>
                   </div>
                 ))}
               </RadioGroup>
@@ -409,18 +414,18 @@ export default function Page() {
         <Accordion
           type="single"
           collapsible
-          defaultValue="brands"
+          defaultValue="rating"
           className="border-t border-gray-400"
         >
-          <AccordionItem value="brands">
+          <AccordionItem value="rating">
             <AccordionTrigger>Rating</AccordionTrigger>
 
             <AccordionContent>
               <FieldGroup className="flex flex-col gap-2 px-2 py-1">
                 {category.map((item, idx) => (
                   <Field key={`${item.title}-${idx}`} orientation="horizontal">
-                    <Checkbox id={`feature-${idx}`} name={item.title} />
-                    <FieldLabel htmlFor={`feature-${idx}`}>
+                    <Checkbox id={`rating-${idx}`} name={item.title} />
+                    <FieldLabel htmlFor={`rating-${idx}`}>
                       {item.title}
                     </FieldLabel>
                   </Field>
