@@ -2,9 +2,11 @@ import Footer from "@/components/custom/footer";
 import "./globals.css";
 import { Navbar } from "@/components/custom/nav";
 import { SecondaryNav } from "@/components/custom/secondaryNav";
-import { Google_Sans } from "next/font/google"
+import { Google_Sans } from "next/font/google";
 import Newsletter from "@/components/custom/newsletter";
 import { Brudcrumber } from "@/components/custom/brudcrumber";
+import { AppSidebar } from "@/components/custom/web-sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export const metadata = {
   title: "Create Next App",
@@ -14,21 +16,26 @@ export const metadata = {
 const googleSans = Google_Sans({
   variable: "--font-google-sans",
   subsets: ["latin"],
-  adjustFontFallback: false
-})
+  adjustFontFallback: false,
+});
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-        className={`${googleSans.variable} antialiased`}
-      >
-        <Navbar />
-        <SecondaryNav/>
-        <Brudcrumber />
-        {children}
-        <Newsletter />
-        <Footer />
+      <body className={`${googleSans.variable} antialiased`}>
+        <SidebarProvider>
+          <div className="md:hidden">
+            <AppSidebar />
+          </div>
+          <SidebarInset>
+            <Navbar />
+            <SecondaryNav />
+            <Brudcrumber />
+            {children}
+            <Newsletter />
+            <Footer />
+          </SidebarInset>
+        </SidebarProvider>
       </body>
     </html>
   );
