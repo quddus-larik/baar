@@ -7,6 +7,9 @@ import { Separator } from "@/components/ui/separator";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Minus } from "lucide-react";
 import { Plus } from "lucide-react";
+import { Lock } from "lucide-react";
+import { MessageSquareCheck } from "lucide-react";
+import { Truck } from "lucide-react";
 
 const cartItems = [
   { id: 1, title: "Product title goes here", price: 78.99, qty: 9 },
@@ -158,6 +161,42 @@ export default function CartPage() {
           </Card>
         </div>
 
+        {/* Services Bages */}
+        <div className="h-auto grid grid-cols-1 grid-rows-3 gap-4 md:grid-cols-3 md:grid-rows-1 w-full md:max-w-[856px]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="bg-gray-300 p-3 rounded-full">
+              <Lock className="text-gray-500" />
+            </div>
+            <div className="flex flex-col flex-1">
+              <span>Secure Payment</span>
+              <span className="text-sm text-muted-foreground">
+                have you Ever Finally Just
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="bg-gray-300 p-3 rounded-full">
+              <MessageSquareCheck className="text-gray-500" />
+            </div>
+            <div className="flex flex-col flex-1">
+              <span>Customer support</span>
+              <span className="text-sm text-muted-foreground">
+                have you Ever Finally Just
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="bg-gray-300 p-3 rounded-full">
+              <Truck className="text-gray-500" />
+            </div>
+            <div className="flex flex-col flex-1">
+              <span>Free delivery</span>
+              <span className="text-sm text-muted-foreground">
+                have you Ever Finally Just
+              </span>
+            </div>
+          </div>
+        </div>
         {/* Saved For Later */}
         <Card className="rounded-xs">
           <CardContent className="p-6 flex flex-col gap-6">
