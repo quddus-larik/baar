@@ -1,3 +1,4 @@
+"use client"
 import { ShoppingCart, MessageSquare, Heart, User, Menu } from "lucide-react";
 import { ButtonGroup } from "../ui/button-group";
 import { Input } from "../ui/input";
@@ -11,8 +12,11 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Search } from "lucide-react";
+import { useSidebar } from "@/components/ui/sidebar";
 
 export function Navbar() {
+  const { toggleSidebar } = useSidebar();
+
   const navData = {
     navItems: [
       { title: "Profile", icon: <User size={20} /> },
@@ -79,7 +83,12 @@ export function Navbar() {
       {/* ================= MOBILE NAVBAR ================= */}
       <div className="md:hidden h-[64px] px-4 bg-accent flex items-center shadow-sm">
         {/* Left — Menu */}
-        <button className="p-2 hover:bg-muted rounded-md">
+        <button
+          className="p-2 hover:bg-muted rounded-md"
+          onClick={toggleSidebar}
+          aria-label="Toggle Sidebar"
+          type="button"
+        >
           <Menu size={26} />
         </button>
 
