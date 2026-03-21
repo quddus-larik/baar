@@ -28,22 +28,22 @@ function PriceTier({ price, qty, priceClassName }) {
 
 export default function Page() {
   return (
-    <div className="bg-muted/40 min-h-screen py-8 px-20">
-      <div className="mx-auto space-y-3">
+    <div className="bg-muted/40 min-h-screen py-6 px-4 md:py-8 md:px-20">
+      <div className="mx-auto space-y-4 md:space-y-3">
         {/* TOP SECTION */}
         <div className="w-full grid grid-cols-1">
-          <Card className="w-full flex flex-row gap-4 rounded-xs p-2">
+          <Card className="w-full flex flex-col md:flex-row gap-4 rounded-xs p-2">
             {/* IMAGES */}
-            <div className="rounded-xs flex-2 p-1">
+            <div className="rounded-xs md:flex-[2] p-1">
               <div className="p-1 space-y-4">
                 <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
                   <Shirt className="w-32 h-32 text-muted-foreground" />
                 </div>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className="aspect-square rounded-md bg-muted flex items-center justify-center"
+                      className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start"
                     >
                       <Shirt className="w-6 h-6 text-muted-foreground" />
                     </div>
@@ -52,7 +52,7 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-4 md:flex-[3]">
               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 w-fit mt-2">
                 <CheckCircle2 className="w-4 h-4 mr-1" />
                 In stock
@@ -97,7 +97,7 @@ export default function Page() {
 
               {/* SPECS */}
               <div >
-                <div className="p-4 grid grid-cols-[180px_1fr] gap-y-2 text-sm">
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-y-2 text-sm">
                   <span className="text-muted-foreground">Price</span>
                   <span className="font-medium">Negotiable</span>
                   
@@ -128,7 +128,7 @@ export default function Page() {
               </div>
             </div>
             {/* SUPPLIER CARD */}
-            <Card className="rounded-xs">
+            <Card className="rounded-xs md:w-[260px]">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Supplier</CardTitle>
               </CardHeader>
@@ -159,9 +159,12 @@ export default function Page() {
         {/* TABS + SIDE LIST */}
         <div className="grid lg:grid-cols-[1fr_320px] gap-6">
           <Card className="rounded-xs">
-            <CardContent className="p-6">
+            <CardContent className="p-2 md:p-6">
               <Tabs defaultValue="description">
-                <TabsList variant="line" className="grid grid-cols-4 w-full">
+                <TabsList
+                  variant="line"
+                  className="w-full flex overflow-x-auto gap-2"
+                >
                   <TabsTrigger value="description">Description</TabsTrigger>
                   <TabsTrigger value="reviews">Reviews</TabsTrigger>
                   <TabsTrigger value="shipping">Shipping</TabsTrigger>
@@ -178,7 +181,7 @@ export default function Page() {
                     wear.
                   </p>
 
-                  <div className="grid grid-cols-2 gap-4 border rounded-lg p-4 bg-muted/40">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border rounded-lg p-4 bg-muted/40">
                     <div>Model: #8786867</div>
                     <div>Style: Classic</div>
                     <div>Certificate: ISO-898921212</div>
@@ -230,7 +233,7 @@ export default function Page() {
           <CardHeader>
             <CardTitle>Related products</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="space-y-2">
                 <div className="aspect-square bg-muted rounded-md" />
@@ -242,7 +245,7 @@ export default function Page() {
         </Card>
 
         {/* DISCOUNT BANNER */}
-        <div className="rounded-xl bg-linear-to-r from-blue-600 to-blue-500 p-8 text-white flex justify-between items-center gap-6">
+        <div className="rounded-xl bg-linear-to-r from-blue-600 to-blue-500 p-6 md:p-8 text-white flex flex-col md:flex-row md:justify-between md:items-center gap-6">
           <div>
             <h2 className="text-2xl font-bold mb-2">
               Super discount on orders over $100
