@@ -6,120 +6,114 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
-  Flame,
+  Globe,
+  Headphones,
   Heart,
-  HelpCircle,
   Home,
-  Package,
-  Settings,
-  ShoppingCart,
-  Tag,
+  List,
+  ShoppingBag,
+  Users,
 } from "lucide-react";
 
 export function AppSidebar(props) {
+  const { toggleSidebar } = useSidebar();
+
+  const primaryItems = [
+    { label: "Home", icon: Home, href: "#" },
+    { label: "Categories", icon: List, href: "#" },
+    { label: "Favorites", icon: Heart, href: "#" },
+    { label: "My orders", icon: ShoppingBag, href: "#" },
+  ];
+
+  const supportItems = [
+    { label: "English | USD", icon: Globe, href: "#" },
+    { label: "Contact us", icon: Headphones, href: "#" },
+    { label: "About", icon: Users, href: "#" },
+  ];
+
+  const legalItems = [
+    { label: "User agreement", href: "#" },
+    { label: "Partnership", href: "#" },
+    { label: "Privacy policy", href: "#" },
+  ];
+
   return (
     <Sidebar variant="inset" className="md:hidden" {...props}>
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1">
-          <img src="/logo/elogo.svg" alt="logo" className="h-8" />
-          <div className="leading-tight">
-            <p className="text-base font-semibold">Brand</p>
-            <p className="text-xs text-muted-foreground">Browse & shop</p>
-          </div>
+        <div className="flex items-center justify-between px-2 py-1">
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            Sign in | Register
+          </button>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="text-lg leading-none text-muted-foreground hover:text-foreground"
+            aria-label="Close sidebar"
+          >
+            ×
+          </button>
         </div>
       </SidebarHeader>
       <SidebarSeparator />
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Discover</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <Home />
-                    <span>Home</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <Flame />
-                    <span>Trending</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <Tag />
-                    <span>Deals</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {primaryItems.map((item) => (
+                <SidebarMenuItem key={item.label}>
+                  <SidebarMenuButton asChild>
+                    <a href={item.href} className="text-[15px]">
+                      <item.icon className="text-muted-foreground" />
+                      <span>{item.label}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        <SidebarSeparator />
         <SidebarGroup>
-          <SidebarGroupLabel>Shop</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <Package />
-                    <span>Categories</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <ShoppingCart />
-                    <span>My Cart</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="#">
-                    <Heart />
-                    <span>Wishlist</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {supportItems.map((item) => (
+                <SidebarMenuItem key={item.label}>
+                  <SidebarMenuButton asChild>
+                    <a href={item.href} className="text-[15px]">
+                      <item.icon className="text-muted-foreground" />
+                      <span>{item.label}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarSeparator />
       <SidebarFooter>
+        <SidebarSeparator />
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <a href="#">
-                <HelpCircle />
-                <span>Help Center</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <a href="#">
-                <Settings />
-                <span>Settings</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {legalItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton asChild>
+                <a href={item.href} className="text-[15px]">
+                  <span>{item.label}</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
