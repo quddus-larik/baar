@@ -42,7 +42,7 @@ export function SecondaryNav() {
 
             <SelectContent>
               {countries.map((itm, idx) => (
-                <SelectItem value={itm.value}>
+                <SelectItem value={itm.value} key={idx}>
                   {itm.title}, {itm.currency.toUpperCase()}
                 </SelectItem>
               ))}
@@ -58,7 +58,7 @@ export function SecondaryNav() {
               </SelectTrigger>
               <SelectContent>
                 {countries.map((itm, idx) => (
-                  <SelectItem value={itm.value}>
+                  <SelectItem value={itm.value} key={idx}>
                     <img src={itm.url} className="h-4" />
                   </SelectItem>
                 ))}
