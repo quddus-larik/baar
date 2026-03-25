@@ -68,3 +68,86 @@ export const category = [
     }
     
 ]
+
+export const inputFields = [
+    {
+      name: "name",
+      label: "Name *",
+      placeholder: "Product name",
+      type: "text",
+    },
+    {
+      name: "images",
+      label: "Images (text[])",
+      placeholder: "https://..., https://...",
+      type: "text",
+      help: "Comma-separated URLs, stored as text[].",
+    },
+    {
+      name: "description_mdx",
+      label: "Description MDX",
+      placeholder: "MDX description",
+      type: "text",
+    },
+    {
+      name: "prices",
+      label: "Prices (jsonb)",
+      placeholder: 'e.g. {"price": 1999, "pcs": "1/box"}',
+      type: "text",
+      help: "Valid JSON, stored as jsonb.",
+    },
+    {
+      name: "stocks",
+      label: "Stocks (integer)",
+      placeholder: "10",
+      type: "number",
+      min: 0,
+    },
+    {
+      name: "sold",
+      label: "Sold (integer)",
+      placeholder: "0",
+      type: "number",
+      min: 0,
+    },
+    {
+      name: "details",
+      label: "Details (jsonb)",
+      placeholder: 'e.g. {"color": "red", "size": "L"}',
+      type: "text",
+      help: "Valid JSON, stored as jsonb.",
+    },
+    {
+      name: "features",
+      label: "Features (text[])",
+      placeholder: "feature 1, feature 2",
+      type: "text",
+      help: "Comma-separated features, stored as text[].",
+    },
+    {
+      name: "shipping_price",
+      label: "Shipping price (numeric)",
+      placeholder: "200",
+      type: "number",
+      min: 0,
+      step: "0.01",
+    },
+    {
+      name: "category_id",
+      label: "Category ID (uuid)",
+      placeholder: "Optional category UUID",
+      type: "text",
+    },
+    // {
+    //   name: "created_at",
+    //   label: "Created at (ISO)",
+    //   placeholder: "Optional, e.g. 2026-03-25T12:00:00Z",
+    //   type: "text",
+    // },
+    // {
+    //   name: "updated_at",
+    //   label: "Updated at (ISO)",
+    //   placeholder: "Optional, e.g. 2026-03-25T12:00:00Z",
+    //   type: "text",
+    // },
+  ]
