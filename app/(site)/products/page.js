@@ -28,103 +28,68 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { X } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+import { useEffect } from "react";
 
-const initialProducts = [
-  {
-    id: 1,
-    category: "Mobile accessory",
-    brand: "Canon Cmera",
-    model: "EOS 2000, Black 10x zoom",
-    price: 998.0,
-    originalPrice: 1128.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
-    imageUrl: "",
-  },
-  {
-    id: 2,
-    category: "Mobile accessory",
-    brand: "GoPro",
-    model: "HERO6 4K Action Camera - Black",
-    price: 998.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
-    imageUrl: "",
-  },
-  {
-    id: 3,
-    category: "Mobile accessory",
-    brand: "GoPro",
-    model: "HERO6 4K Action Camera - Black",
-    price: 998.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
-    imageUrl: "",
-  },
-  {
-    id: 4,
-    category: "Mobile accessory",
-    brand: "GoPro",
-    model: "HERO6 4K Action Camera - Black",
-    price: 998.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
-    imageUrl: "",
-  },
-  {
-    id: 5,
-    category: "Mobile accessory",
-    brand: "GoPro",
-    model: "HERO6 4K Action Camera - Black",
-    price: 998.0,
-    originalPrice: 1128.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
-    imageUrl: "",
-  },
-  {
-    id: 6,
-    category: "Mobile accessory",
-    brand: "GoPro",
-    model: "HERO6 4K Action Camera - Black",
-    price: 998.0,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit",
-    imageUrl: "",
-  },
-];
+const fallbackProducts = [];
+
+function getPrice(prices) {
+  if (!prices) return 0;
+  if (Array.isArray(prices)) {
+    const first = prices.find((item) => item?.price !== undefined);
+    return Number(first?.price || 0);
+  }
+  if (typeof prices === "object" && prices.price !== undefined) {
+    return Number(prices.price || 0);
+  }
+  if (typeof prices === "number") return prices;
+  return 0;
+}
 
 function Products() {
   const [isGrid, setIsGrid] = useState(false);
+  const [products, setProducts] = useState(fallbackProducts);
 
   const handleChangeLayout = (layout) => {
     setIsGrid(layout);
   };
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name, description_mdx, prices, sold, stocks, images");
+
+      if (error) {
+        console.error("Fetch error:", error);
+        return;
+      }
+
+      const mapped = (data || []).map((item) => ({
+        id: item.id,
+        category: "Mobile accessory",
+        brand: item.name || "Product",
+        model: "",
+        price: getPrice(item.prices),
+        rating: 7.5,
+        orders: item.sold ?? 0,
+        freeShipping: true,
+        description: item.description_mdx || "",
+        imageUrl: Array.isArray(item.images) ? item.images[0] : "",
+      }));
+
+      setProducts(mapped);
+    };
+
+    fetchProducts();
+  }, []);
 
   return (
     <div className="space-y-3">
       <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-2 rounded-xs mt-3">
         <CardContent>
           <span>
-            {initialProducts.length.toLocaleString()} items in Mobile accessory
+            {products.length.toLocaleString()} items in Mobile accessory
           </span>
         </CardContent>
         <CardContent className="flex items-center gap-2 sm:gap-4">
@@ -185,7 +150,7 @@ function Products() {
       <div
         className={`grid ${isGrid ? "grid-cols-3" : "grid-cols-1"} gap-6 mb-8`}
       >
-        {initialProducts.map((product) => (
+        {products.map((product) => (
           <Card
             key={product.id}
             className={`grid ${isGrid ? "grid-rows-1" : "grid-cols-3"} gap-6 p-4 rounded-xs`}
@@ -253,12 +218,14 @@ function Products() {
                 </div>
               </div>
               {!isGrid && (
-                <Button
-                  variant="link"
-                  className="self-start p-0 text-indigo-500"
-                >
-                  View details
-                </Button>
+                <Link href={`/products/details?i=${product.id}`}>
+                  <Button
+                    variant="link"
+                    className="self-start p-0 text-indigo-500"
+                  >
+                    View details
+                  </Button>
+                </Link>
               )}
             </CardContent>
           </Card>
