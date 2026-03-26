@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { ShieldCheck } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { supabase } from "@/lib/supabase/client";
 
 function PriceTier({ price, qty, priceClassName }) {
   return (
@@ -26,7 +28,70 @@ function PriceTier({ price, qty, priceClassName }) {
   );
 }
 
+function normalizePrices(prices) {
+  if (!prices) return [];
+  if (Array.isArray(prices)) {
+    return prices
+      .filter((item) => item && (item.price !== undefined || item.pcs))
+      .map((item) => ({ price: item.price, pcs: item.pcs }));
+  }
+  if (typeof prices === "object") {
+    return [{ price: prices.price, pcs: prices.pcs }];
+  }
+  if (typeof prices === "number") {
+    return [{ price: prices, pcs: "" }];
+  }
+  return [];
+}
+
 export default function Page() {
+  const searchQueries = useSearchParams();
+
+  const id = searchQueries.get("i");
+  const [product, setProduct] = useState(null);
+
+  useEffect(() => {
+    if (!id) return;
+
+    const fetchProduct = async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name, description_mdx, prices, sold, stocks, images, features, details")
+        .eq("id", id)
+        .single();
+
+      if (error) {
+        console.error("Fetch error:", error);
+        return;
+      }
+
+      setProduct(data);
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  const priceTiers = normalizePrices(product?.prices);
+  const displayTiers = priceTiers.length
+    ? priceTiers.slice(0, 3)
+    : [
+        { price: 98, pcs: "50–100 pcs" },
+        { price: 90, pcs: "100–700 pcs" },
+        { price: 78, pcs: "700+ pcs" },
+      ];
+  const mainImage = Array.isArray(product?.images) ? product.images[0] : null;
+  const thumbnails = Array.isArray(product?.images)
+    ? product.images.slice(1)
+    : [];
+  const featureList = Array.isArray(product?.features) && product.features.length
+    ? product.features
+    : [
+        "Premium breathable fabric",
+        "Comfort stretch fit",
+        "Machine washable",
+        "Long-lasting color",
+      ];
+
   return (
     <div className="bg-muted/40 min-h-screen py-6 px-4 md:py-8 md:px-20">
       <div className="mx-auto space-y-4 md:space-y-3">
@@ -37,17 +102,38 @@ export default function Page() {
             <div className="rounded-xs md:flex-[2] p-1">
               <div className="p-1 space-y-4">
                 <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                  <Shirt className="w-32 h-32 text-muted-foreground" />
+                  {mainImage ? (
+                    <img
+                      src={mainImage}
+                      alt={product?.name || "Product image"}
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  ) : (
+                    <Shirt className="w-32 h-32 text-muted-foreground" />
+                  )}
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start"
-                    >
-                      <Shirt className="w-6 h-6 text-muted-foreground" />
-                    </div>
-                  ))}
+                  {thumbnails.length
+                    ? thumbnails.map((src, i) => (
+                        <div
+                          key={i}
+                          className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start"
+                        >
+                          <img
+                            src={src}
+                            alt={`${product?.name || "Product"} ${i + 1}`}
+                            className="w-full h-full object-cover rounded-md"
+                          />
+                        </div>
+                      ))
+                    : Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start"
+                        >
+                          <Shirt className="w-6 h-6 text-muted-foreground" />
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
@@ -59,7 +145,7 @@ export default function Page() {
               </Badge>
 
               <h1 className="text-2xl font-semibold leading-snug">
-                Mens Long Sleeve T-shirt Cotton Base Layer Slim Muscle
+                {product?.name || "Mens Long Sleeve T-shirt Cotton Base Layer Slim Muscle"}
               </h1>
 
               {/* RATING */}
@@ -80,18 +166,25 @@ export default function Page() {
                   <MessageCircle className="w-4 h-4" /> 32 reviews
                 </div>
                 <div className="flex items-center gap-1">
-                  <ShoppingBag className="w-4 h-4" /> 154 sold
+                  <ShoppingBag className="w-4 h-4" /> {product?.sold ?? 154} sold
                 </div>
               </div>
 
               {/* PRICE TIERS */}
               <div className="rounded-xs border-orange-400 bg-orange-50">
                 <CardContent className="p-4 flex items-center gap-4">
-                  <PriceTier price="$98.00" qty="50–100 pcs" />
-                  <div className="h-10 w-px bg-border" />
-                  <PriceTier price="$90.00" qty="100–700 pcs" priceClassName={"text-black"} />
-                  <div className="h-10 w-px bg-border" />
-                  <PriceTier price="$78.00" qty="700+ pcs" priceClassName={"text-black"} />
+                  {displayTiers.map((tier, index) => (
+                    <React.Fragment key={`${tier.price}-${tier.pcs}-${index}`}>
+                      <PriceTier
+                        price={`$${Number(tier.price || 0).toFixed(2)}`}
+                        qty={tier.pcs || ""}
+                        priceClassName={index === 0 ? "text-red-500" : "text-black"}
+                      />
+                      {index < displayTiers.length - 1 && (
+                        <div className="h-10 w-px bg-border" />
+                      )}
+                    </React.Fragment>
+                  ))}
                 </CardContent>
               </div>
 
@@ -176,9 +269,8 @@ export default function Page() {
                   className="pt-6 space-y-6 text-sm text-muted-foreground leading-relaxed"
                 >
                   <p>
-                    High-quality cotton base layer designed for comfort and
-                    durability. Slim muscle fit suitable for casual and sports
-                    wear.
+                    {product?.description_mdx ||
+                      "High-quality cotton base layer designed for comfort and durability. Slim muscle fit suitable for casual and sports wear."}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border rounded-lg p-4 bg-muted/40">
@@ -190,12 +282,7 @@ export default function Page() {
                   </div>
 
                   <ul className="space-y-2">
-                    {[
-                      "Premium breathable fabric",
-                      "Comfort stretch fit",
-                      "Machine washable",
-                      "Long-lasting color",
-                    ].map((f, i) => (
+                    {featureList.map((f, i) => (
                       <li key={i} className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         {f}
