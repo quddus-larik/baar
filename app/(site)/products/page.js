@@ -157,7 +157,15 @@ function Products() {
           >
             <CardContent className="p-0">
               <div className="flex items-center justify-center border border-gray-100 h-52 rounded-xs">
-                <Package className="h-12 w-12 text-gray-300" />
+                {product.imageUrl ? (
+                  <img
+                    src={product.imageUrl}
+                    alt={product.brand || "Product image"}
+                    className="w-full h-full object-cover rounded-xs"
+                  />
+                ) : (
+                  <Package className="h-12 w-12 text-gray-300" />
+                )}
               </div>
             </CardContent>
             <CardContent
