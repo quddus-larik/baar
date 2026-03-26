@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
 
   /* Fonts */
-  --font-sans: var(--font-google-sans), "sans-serif";
+  --font-google-sans: var(--font-google-sans), "sans-serif";
   --font-mono: var(--font-geist-mono);
 
   --color-sidebar-ring: var(--sidebar-ring);
@@ -98,10 +98,10 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 font-sans;
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground;
   }
 }
