@@ -1,5 +1,5 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Sidebar,SidebarInset, SidebarHeader, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 
@@ -7,12 +7,11 @@ export default function AdminLayout({ children }) {
   return (
     <TooltipProvider>
       <SidebarProvider
-      style={
-        {
+        style={{
           "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)"
-        }
-      }>
+          "--header-height": "calc(var(--spacing) * 12)",
+        }}
+      >
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader />
@@ -24,7 +23,7 @@ export default function AdminLayout({ children }) {
                 <ChartAreaInteractive />
               </div>
               <DataTable data={data} /> */}
-      <div className="min-h-screen w-full px-6">{children}</div>
+              <div className="min-h-screen w-full px-6 pb-6">{children}</div>
             </div>
           </div>
         </div>
