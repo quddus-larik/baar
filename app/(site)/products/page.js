@@ -46,50 +46,19 @@ function getPrice(prices) {
   return 0;
 }
 
-function Products() {
+function Products({ products }) {
   const [isGrid, setIsGrid] = useState(false);
-  const [products, setProducts] = useState(fallbackProducts);
 
   const handleChangeLayout = (layout) => {
     setIsGrid(layout);
   };
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, description_mdx, prices, sold, stocks, images");
-
-      if (error) {
-        console.error("Fetch error:", error);
-        return;
-      }
-
-      const mapped = (data || []).map((item) => ({
-        id: item.id,
-        category: "Mobile accessory",
-        brand: item.name || "Product",
-        model: "",
-        price: getPrice(item.prices),
-        rating: 7.5,
-        orders: item.sold ?? 0,
-        freeShipping: true,
-        description: item.description_mdx || "",
-        imageUrl: Array.isArray(item.images) ? item.images[0] : "",
-      }));
-
-      setProducts(mapped);
-    };
-
-    fetchProducts();
-  }, []);
 
   return (
     <div className="space-y-3">
       <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-2 rounded-xs mt-3">
         <CardContent>
           <span>
-            {products.length.toLocaleString()} items in Mobile accessory
+            {products.length.toLocaleString()} items in catalog
           </span>
         </CardContent>
         <CardContent className="flex items-center gap-2 sm:gap-4">
@@ -244,6 +213,68 @@ function Products() {
 }
 
 export default function Page() {
+  const [products, setProducts] = useState(fallbackProducts);
+  const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
+
+  useEffect(() => {
+    const fetchAll = async () => {
+      const [catRes, brandRes, mapRes, prodRes] = await Promise.all([
+        supabase.from("categories").select("id, name").order("name", { ascending: true }),
+        supabase.from("brands").select("id, name").order("name", { ascending: true }),
+        supabase.from("product_brands").select("product_id, brand_id"),
+        supabase
+          .from("products")
+          .select("id, name, description_mdx, prices, sold, stocks, images, categories(name)"),
+      ]);
+
+      if (!catRes.error) setCategories(catRes.data || []);
+      if (!brandRes.error) setBrands(brandRes.data || []);
+
+      if (prodRes.error) {
+        console.error("Fetch error:", prodRes.error);
+        return;
+      }
+
+      const brandNameById = (brandRes.data || []).reduce((acc, brand) => {
+        acc[brand.id] = brand.name || brand.id;
+        return acc;
+      }, {});
+
+      const productBrandMap = (mapRes.data || []).reduce((acc, row) => {
+        if (!acc[row.product_id]) acc[row.product_id] = [];
+        const brandName = brandNameById[row.brand_id] || row.brand_id;
+        acc[row.product_id].push(brandName);
+        return acc;
+      }, {});
+
+      const mapped = (prodRes.data || []).map((item) => ({
+        id: item.id,
+        category: item.categories?.name || "Unassigned",
+        brand: (productBrandMap[item.id] || []).join(", ") || item.name || "Product",
+        model: "",
+        price: getPrice(item.prices),
+        rating: 7.5,
+        orders: item.sold ?? 0,
+        freeShipping: true,
+        description: item.description_mdx || "",
+        imageUrl: Array.isArray(item.images) ? item.images[0] : "",
+      }));
+
+      setProducts(mapped);
+    };
+
+    fetchAll();
+  }, []);
+
+  const categoryOptions = categories.length
+    ? categories.map((item) => ({ title: item.name, id: item.id }))
+    : category.map((item, idx) => ({ title: item.title, id: `fallback-${idx}` }));
+
+  const brandOptions = brands.length
+    ? brands.map((item) => ({ title: item.name, id: item.id }))
+    : category.map((item, idx) => ({ title: item.title, id: `fallback-brand-${idx}` }));
+
   return (
     <div className="w-full flex gap-5 px-24">
       {/* Sidebar */}
@@ -260,8 +291,8 @@ export default function Page() {
 
             <AccordionContent>
               <div className="flex flex-col gap-2">
-                {category.map((item, idx) => (
-                  <Link key={`${item.title}-${idx}`} href="/">
+                {categoryOptions.map((item) => (
+                  <Link key={item.id} href="/">
                     <Button
                       variant="ghost"
                       className="w-full justify-start font-light"
@@ -287,10 +318,10 @@ export default function Page() {
 
             <AccordionContent>
               <FieldGroup className="flex flex-col gap-2 px-2 py-1">
-                {category.map((item, idx) => (
-                  <Field key={`${item.title}-${idx}`} orientation="horizontal">
-                    <Checkbox id={`brand-${idx}`} name={item.title} />
-                    <FieldLabel htmlFor={`brand-${idx}`}>
+                {brandOptions.map((item) => (
+                  <Field key={item.id} orientation="horizontal">
+                    <Checkbox id={`brand-${item.id}`} name={item.title} />
+                    <FieldLabel htmlFor={`brand-${item.id}`}>
                       {item.title}
                     </FieldLabel>
                   </Field>
@@ -413,7 +444,7 @@ export default function Page() {
 
       {/* Content Area */}
       <div className="flex-1">
-        <Products />
+        <Products products={products} />
       </div>
     </div>
   );
