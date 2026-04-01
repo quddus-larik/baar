@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,6 +18,8 @@ import { Separator } from "@/components/ui/separator";
 import { ShieldCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { ShoppingBasket } from "lucide-react";
+import { addToCart } from "@/lib/cart-cookie";
 
 function PriceTier({ price, qty, priceClassName }) {
   return (
@@ -44,11 +46,12 @@ function normalizePrices(prices) {
   return [];
 }
 
-export default function Page() {
+function ProductDetailsContent() {
   const searchQueries = useSearchParams();
-
   const id = searchQueries.get("i");
   const [product, setProduct] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [addedToCart, setAddedToCart] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -70,6 +73,9 @@ export default function Page() {
 
     fetchProduct();
   }, [id]);
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [product?.id]);
 
   const priceTiers = normalizePrices(product?.prices);
   const displayTiers = priceTiers.length
@@ -79,18 +85,36 @@ export default function Page() {
         { price: 90, pcs: "100–700 pcs" },
         { price: 78, pcs: "700+ pcs" },
       ];
-  const mainImage = Array.isArray(product?.images) ? product.images[0] : null;
-  const thumbnails = Array.isArray(product?.images)
-    ? product.images.slice(1)
-    : [];
-  const featureList = Array.isArray(product?.features) && product.features.length
-    ? product.features
+  const imageList = Array.isArray(product?.images) ? product.images : [];
+  const mainImage = imageList[activeImageIndex] ?? imageList[0] ?? null;
+  const thumbnails = imageList.slice(1);
+  const featureList = Array.isArray(product?.details?.features) && product.details.features.length
+    ? product.details.features
     : [
         "Premium breathable fabric",
         "Comfort stretch fit",
         "Machine washable",
         "Long-lasting color",
       ];
+  const primaryPrice = priceTiers.length
+    ? Number(priceTiers[0]?.price || 0)
+    : 0;
+
+  const handleAddToCart = () => {
+    if (!product?.id) return;
+    const maxQty =
+      typeof product?.stocks === "number" && Number.isFinite(product.stocks)
+        ? Math.max(0, Math.floor(product.stocks))
+        : null;
+    if (maxQty !== null && maxQty <= 0) return;
+    addToCart({
+      id: product.id,
+      qty: 1,
+      maxQty,
+    });
+    setAddedToCart(true);
+    window.setTimeout(() => setAddedToCart(false), 1500);
+  };
 
   return (
     <div className="bg-muted/40 min-h-screen py-6 px-4 md:py-8 md:px-20">
@@ -114,18 +138,23 @@ export default function Page() {
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory">
                   {thumbnails.length
-                    ? thumbnails.map((src, i) => (
-                        <div
-                          key={i}
-                          className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start"
-                        >
-                          <img
-                            src={src}
-                            alt={`${product?.name || "Product"} ${i + 1}`}
-                            className="w-full h-full object-cover rounded-md"
-                          />
-                        </div>
-                      ))
+                    ? thumbnails.map((src, i) => {
+                        const imgIndex = i + 1;
+                        return (
+                          <button
+                            key={src || i}
+                            type="button"
+                            onClick={() => setActiveImageIndex(imgIndex)}
+                            className="aspect-square rounded-md bg-muted flex items-center justify-center min-w-[72px] snap-start overflow-hidden"
+                          >
+                            <img
+                              src={src}
+                              alt={`${product?.name || "Product"} ${imgIndex + 1}`}
+                              className="h-24 w-24 object-cover rounded-md"
+                            />
+                          </button>
+                        );
+                      })
                     : Array.from({ length: 5 }).map((_, i) => (
                         <div
                           key={i}
@@ -138,10 +167,10 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="space-y-4 md:flex-[3]">
+            <div className="space-y-4 md:flex-3">
               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 w-fit mt-2">
-                <CheckCircle2 className="w-4 h-4 mr-1" />
-                In stock
+                { product?.stocks > 0 ? (<CheckCircle2 className="w-4 h-4 mr-1" />) : (<CheckCircle2 className="w-4 h-4 mr-1" />) }
+                { product?.stocks > 0 ? "In stock" : "Out of stock"}
               </Badge>
 
               <h1 className="text-2xl font-semibold leading-snug">
@@ -198,26 +227,33 @@ export default function Page() {
                   <Separator />
 
                   <span className="text-muted-foreground">Type</span>
-                  <span>Classic shoes</span>
+                  <span>{product?.details?.type}</span>
 
                   <span className="text-muted-foreground">Material</span>
-                  <span>Plastic material</span>
+                  <span>{product?.details?.material}</span>
 
                   <span className="text-muted-foreground">Design</span>
-                  <span>Modern nice</span>
+                  <span>{product?.details?.design}</span>
 
                   <Separator />
                   <Separator />
 
                   <span className="text-muted-foreground">Customization</span>
-                  <span>Custom logo & packaging</span>
+                  <span>{product?.details?.customization}</span>
 
                   <span className="text-muted-foreground">Protection</span>
-                  <span>Refund Policy</span>
+                  <span>{product?.details?.protection}</span>
 
                   <span className="text-muted-foreground">Warranty</span>
-                  <span>2 years full warranty</span>
+                  <span>{product?.details?.warranty} years</span>
                 </div>
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={!product?.id || (product?.stocks ?? 0) <= 0}
+                >
+                  <ShoppingBasket />
+                  {addedToCart ? "Added" : "Add to cart"}
+                </Button>
               </div>
             </div>
             {/* SUPPLIER CARD */}
@@ -347,5 +383,25 @@ export default function Page() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-muted/40 min-h-screen py-6 px-4 md:py-8 md:px-20">
+          <div className="mx-auto space-y-4 md:space-y-3">
+            <Card className="w-full rounded-xs p-6">
+              <CardContent className="text-sm text-muted-foreground">
+                Loading product...
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      }
+    >
+      <ProductDetailsContent />
+    </Suspense>
   );
 }

@@ -13,7 +13,6 @@ import { category } from "@/config/data";
 import Link from "next/link";
 import { useState } from "react";
 import { LayoutGrid, List, ChevronDown, Package } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -25,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Heart } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -46,7 +44,7 @@ function getPrice(prices) {
   return 0;
 }
 
-function Products({ products }) {
+function Products({ products, filterChips, onClearFilters }) {
   const [isGrid, setIsGrid] = useState(false);
 
   const handleChangeLayout = (layout) => {
@@ -99,22 +97,32 @@ function Products({ products }) {
         </CardContent>
       </Card>
 
-      <div className="w-full flex gap-2 items-center">
-        {[1, 1, 1, 1, 1].map((itm, idx) => (
-          <div
-            key={`rating-${idx}`}
-            className="flex items-center justify-between gap-4 py-2 px-2 border rounded-xs text-gray-700 text-xs"
+      {filterChips.length > 0 && (
+        <div className="w-full flex gap-2 items-center flex-wrap">
+          {filterChips.map((chip) => (
+            <div
+              key={chip.key}
+              className="flex items-center justify-between gap-4 py-2 px-2 border rounded-xs text-gray-700 text-xs"
+            >
+              {chip.label}
+              <button
+                className="text-gray-500 hover:text-gray-700 cursor-pointer"
+                type="button"
+                onClick={chip.onRemove}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+          <Button
+            variant="link"
+            className="text-blue-600 text-sm"
+            onClick={onClearFilters}
           >
-            3 star
-            <button className="text-gray-500 hover:text-gray-700 cursor-pointer">
-              <X className="size-4" />
-            </button>
-          </div>
-        ))}
-        <Button variant="link" className="text-blue-600 text-sm">
-          Clear all filter
-        </Button>
-      </div>
+            Clear all filter
+          </Button>
+        </div>
+      )}
 
       <div
         className={`grid ${isGrid ? "grid-cols-3" : "grid-cols-1"} gap-6 mb-8`}
@@ -216,6 +224,8 @@ export default function Page() {
   const [products, setProducts] = useState(fallbackProducts);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [selectedBrands, setSelectedBrands] = useState([]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -225,7 +235,7 @@ export default function Page() {
         supabase.from("product_brands").select("product_id, brand_id"),
         supabase
           .from("products")
-          .select("id, name, description_mdx, prices, sold, stocks, images, categories(name)"),
+          .select("id, name, description_mdx, prices, sold, stocks, images, category_id, categories(name)"),
       ]);
 
       if (!catRes.error) setCategories(catRes.data || []);
@@ -248,10 +258,18 @@ export default function Page() {
         return acc;
       }, {});
 
+      const productBrandIds = (mapRes.data || []).reduce((acc, row) => {
+        if (!acc[row.product_id]) acc[row.product_id] = [];
+        acc[row.product_id].push(row.brand_id);
+        return acc;
+      }, {});
+
       const mapped = (prodRes.data || []).map((item) => ({
         id: item.id,
         category: item.categories?.name || "Unassigned",
+        categoryId: item.category_id || "unassigned",
         brand: (productBrandMap[item.id] || []).join(", ") || item.name || "Product",
+        brandIds: productBrandIds[item.id] || [],
         model: "",
         price: getPrice(item.prices),
         rating: 7.5,
@@ -275,6 +293,41 @@ export default function Page() {
     ? brands.map((item) => ({ title: item.name, id: item.id }))
     : category.map((item, idx) => ({ title: item.title, id: `fallback-brand-${idx}` }));
 
+
+  const toggleSelection = (id, setList) => {
+    setList((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory =
+      selectedCategories.length === 0 ||
+      selectedCategories.includes(product.categoryId);
+    const matchesBrand =
+      selectedBrands.length === 0 ||
+      product.brandIds.some((id) => selectedBrands.includes(id));
+    return matchesCategory && matchesBrand;
+  });
+
+  const filterChips = [
+    ...selectedCategories.map((id) => ({
+      key: `category-${id}`,
+      label: `Category: ${categoryOptions.find((item) => item.id === id)?.title || id}`,
+      onRemove: () => toggleSelection(id, setSelectedCategories),
+    })),
+    ...selectedBrands.map((id) => ({
+      key: `brand-${id}`,
+      label: `Brand: ${brandOptions.find((item) => item.id === id)?.title || id}`,
+      onRemove: () => toggleSelection(id, setSelectedBrands),
+    })),
+  ].flat();
+
+  const clearFilters = () => {
+    setSelectedCategories([]);
+    setSelectedBrands([]);
+  };
+
   return (
     <div className="w-full flex gap-5 px-24">
       {/* Sidebar */}
@@ -292,14 +345,18 @@ export default function Page() {
             <AccordionContent>
               <div className="flex flex-col gap-2">
                 {categoryOptions.map((item) => (
-                  <Link key={item.id} href="/">
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start font-light"
-                    >
+                  <Field key={item.id} orientation="horizontal">
+                    <Checkbox
+                      id={`category-${item.id}`}
+                      checked={selectedCategories.includes(item.id)}
+                      onCheckedChange={() =>
+                        toggleSelection(item.id, setSelectedCategories)
+                      }
+                    />
+                    <FieldLabel htmlFor={`category-${item.id}`}>
                       {item.title}
-                    </Button>
-                  </Link>
+                    </FieldLabel>
+                  </Field>
                 ))}
               </div>
             </AccordionContent>
@@ -320,7 +377,13 @@ export default function Page() {
               <FieldGroup className="flex flex-col gap-2 px-2 py-1">
                 {brandOptions.map((item) => (
                   <Field key={item.id} orientation="horizontal">
-                    <Checkbox id={`brand-${item.id}`} name={item.title} />
+                    <Checkbox
+                      id={`brand-${item.id}`}
+                      checked={selectedBrands.includes(item.id)}
+                      onCheckedChange={() =>
+                        toggleSelection(item.id, setSelectedBrands)
+                      }
+                    />
                     <FieldLabel htmlFor={`brand-${item.id}`}>
                       {item.title}
                     </FieldLabel>
@@ -368,12 +431,6 @@ export default function Page() {
 
             <AccordionContent>
               <div className="px-1 grid grid-cols-2 gap-2 py-3">
-                <Slider
-                  defaultValue={[10, 30]}
-                  max={100}
-                  className="col-span-2"
-                />
-
                 <Field>
                   <FieldLabel htmlFor="min-price">Min Price</FieldLabel>
                   <Input id="min-price" type="number" placeholder="0" />
@@ -444,7 +501,11 @@ export default function Page() {
 
       {/* Content Area */}
       <div className="flex-1">
-        <Products products={products} />
+        <Products
+          products={filteredProducts}
+          filterChips={filterChips}
+          onClearFilters={clearFilters}
+        />
       </div>
     </div>
   );

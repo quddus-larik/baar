@@ -124,7 +124,6 @@ const ImageSection = ({
           className="gap-2 p-10 cursor-pointer"
           onClick={onAddImage}
           size="icon"
-
         >
           <Plus className="h-4 w-4" />
         </Button>

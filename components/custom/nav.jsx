@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { ShoppingCart, MessageSquare, Heart, User, Menu } from "lucide-react";
 import { ButtonGroup } from "../ui/button-group";
 import { Input } from "../ui/input";
@@ -13,16 +13,17 @@ import {
 } from "../ui/select";
 import { Search } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
+import Link from "next/link";
 
 export function Navbar() {
   const { toggleSidebar } = useSidebar();
 
   const navData = {
     navItems: [
-      { title: "Profile", icon: <User size={20} /> },
-      { title: "Message", icon: <MessageSquare size={20} /> },
-      { title: "Orders", icon: <Heart size={20} /> },
-      { title: "My Cart", icon: <ShoppingCart size={20} /> },
+      { title: "Profile", href: "/profile", icon: <User size={20} /> },
+      { title: "Message", href: "/messages", icon: <MessageSquare size={20} /> },
+      { title: "Orders", href: "/orders", icon: <Heart size={20} /> },
+      { title: "My Cart", href: "/cart", icon: <ShoppingCart size={20} /> },
     ],
     categories: [
       { label: "Mobile", value: "mobile" },
@@ -69,13 +70,14 @@ export function Navbar() {
         {/* Navigation Icons */}
         <div className="flex items-center gap-6">
           {navData.navItems.map((item) => (
-            <div
-              key={item.title}
-              className="flex flex-col items-center text-sm cursor-pointer hover:text-primary"
-            >
-              {item.icon}
-              <span>{item.title}</span>
-            </div>
+            <Link key={item.title} href={item.href}>
+              <div
+                className="flex flex-col items-center text-sm cursor-pointer hover:text-primary"
+              >
+                {item.icon}
+                <span>{item.title}</span>
+              </div>
+            </Link>
           ))}
         </div>
       </div>
@@ -100,9 +102,11 @@ export function Navbar() {
 
         {/* Right — Icons */}
         <div className="flex items-center gap-4">
-          <button className="p-2 hover:bg-muted rounded-md">
-            <ShoppingCart size={24} />
-          </button>
+          <Link href={"/cart"}>
+            <button className="p-2 hover:bg-muted rounded-md">
+              <ShoppingCart size={24} />
+            </button>
+          </Link>
           <button className="p-2 hover:bg-muted rounded-md">
             <User size={24} />
           </button>
@@ -111,7 +115,9 @@ export function Navbar() {
       <div className="md:hidden h-[64px] px-4 bg-accent flex items-center shadow-sm">
         <div className="w-full max-w-2xl">
           <ButtonGroup className="w-full">
-            <Button size="icon" variant="outline"><Search /></Button>
+            <Button size="icon" variant="outline">
+              <Search />
+            </Button>
             <Input placeholder="Search products..." />
           </ButtonGroup>
         </div>

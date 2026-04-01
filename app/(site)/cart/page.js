@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,21 +11,138 @@ import { Plus } from "lucide-react";
 import { Lock } from "lucide-react";
 import { MessageSquareCheck } from "lucide-react";
 import { Truck } from "lucide-react";
-
-const cartItems = [
-  { id: 1, title: "Product title goes here", price: 78.99, qty: 9 },
-  { id: 2, title: "Product title goes here", price: 39.0, qty: 3 },
-  { id: 3, title: "Product title goes here", price: 170.5, qty: 1 },
-];
+import { supabase } from "@/lib/supabase/client";
+import {
+  clearCart,
+  getCartItems,
+  setCartItems,
+  removeFromCart,
+  updateCartQty,
+} from "@/lib/cart-cookie";
 
 const savedItems = new Array(4).fill(null);
 
+function getPrimaryPrice(prices) {
+  if (!prices) return 0;
+  if (Array.isArray(prices)) {
+    const first = prices.find((item) => item && item.price !== undefined);
+    return Number(first?.price || 0);
+  }
+  if (typeof prices === "object") {
+    return Number(prices.price || 0);
+  }
+  if (typeof prices === "number") return Number(prices);
+  return 0;
+}
+
 export default function CartPage() {
+  const [cartEntries, setCartEntries] = useState([]);
+  const [productMap, setProductMap] = useState({});
+
+  useEffect(() => {
+    const entries = getCartItems();
+    setCartEntries(entries);
+  }, []);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      if (!cartEntries.length) {
+        setProductMap({});
+        return;
+      }
+      const ids = cartEntries.map((entry) => entry.id);
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name, images, prices, stocks")
+        .in("id", ids);
+
+      if (error) {
+        console.error("Failed to load cart products:", error);
+        return;
+      }
+
+      const nextMap = (data || []).reduce((acc, item) => {
+        const image = Array.isArray(item.images) ? item.images[0] : null;
+        acc[item.id] = {
+          title: item.name || "Product",
+          image,
+          price: getPrimaryPrice(item.prices),
+          maxQty:
+            typeof item.stocks === "number" && Number.isFinite(item.stocks)
+              ? Math.max(0, Math.floor(item.stocks))
+              : null,
+        };
+        return acc;
+      }, {});
+      setProductMap(nextMap);
+    };
+
+    loadProducts();
+  }, [cartEntries]);
+
+  const cartItems = useMemo(() => {
+    return cartEntries.map((entry) => ({
+      ...entry,
+      title: productMap[entry.id]?.title || entry.title || "Product",
+      image: productMap[entry.id]?.image || entry.image || null,
+      price:
+        productMap[entry.id]?.price ??
+        (typeof entry.price === "number" ? entry.price : 0),
+      maxQty: productMap[entry.id]?.maxQty ?? null,
+    }));
+  }, [cartEntries, productMap]);
+
+  useEffect(() => {
+    if (!cartEntries.length) return;
+    const nextEntries = cartEntries.map((entry) => {
+      const maxQty = productMap[entry.id]?.maxQty;
+      if (typeof maxQty === "number") {
+        return { ...entry, qty: Math.min(entry.qty, maxQty) };
+      }
+      return entry;
+    });
+    const changed = nextEntries.some(
+      (entry, index) => entry.qty !== cartEntries[index].qty
+    );
+    if (changed) {
+      setCartEntries(setCartItems(nextEntries));
+    }
+  }, [cartEntries, productMap]);
+
+  const subtotal = useMemo(() => {
+    return cartItems.reduce(
+      (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
+      0
+    );
+  }, [cartItems]);
+  const discount = 0;
+  const tax = 0;
+  const total = subtotal - discount + tax;
+
+  const handleRemove = (id) => {
+    setCartEntries(removeFromCart(id));
+  };
+
+  const handleSaveForLater = (id) => {
+    setCartEntries(removeFromCart(id));
+  };
+
+  const handleUpdateQty = (id, qty) => {
+    const maxQty = productMap[id]?.maxQty;
+    const nextQty =
+      typeof maxQty === "number" ? Math.min(qty, maxQty) : qty;
+    setCartEntries(updateCartQty(id, nextQty));
+  };
+
+  const handleClearCart = () => {
+    setCartEntries(clearCart());
+  };
+
   return (
     <div className="w-full min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto flex flex-col gap-8">
         <div className="w-full">
-          <h2 className="text-xl font-semibold">My Cart (3)</h2>
+          <h2 className="text-xl font-semibold">My Cart ({cartItems.length})</h2>
         </div>
 
         {/* Top Section */}
@@ -39,7 +157,15 @@ export default function CartPage() {
                     <div className="flex gap-4">
                       {/* Product Image */}
                       <div className="w-24 h-24 rounded-lg border flex items-center justify-center bg-muted shrink-0">
-                        LOGO
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="h-full w-full object-cover rounded-lg"
+                          />
+                        ) : (
+                          "LOGO"
+                        )}
                       </div>
 
                       {/* Product Info */}
@@ -58,7 +184,7 @@ export default function CartPage() {
                           <Button
                             variant="destructive"
                             size="sm"
-                            onClick={() => removeFromCart(item.id)}
+                            onClick={() => handleRemove(item.id)}
                           >
                             Remove
                           </Button>
@@ -66,7 +192,7 @@ export default function CartPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => saveForLater(item.id)}
+                            onClick={() => handleSaveForLater(item.id)}
                           >
                             Save for later
                           </Button>
@@ -85,7 +211,7 @@ export default function CartPage() {
                           variant="outline"
                           size="icon-sm"
                           onClick={() =>
-                            updateQty(item.id, Math.max(1, item.qty - 1))
+                            handleUpdateQty(item.id, Math.max(1, item.qty - 1))
                           }
                         >
                           <Minus />
@@ -98,7 +224,11 @@ export default function CartPage() {
                         <Button
                           variant="outline"
                           size="icon-sm"
-                          onClick={() => updateQty(item.id, item.qty + 1)}
+                          onClick={() => handleUpdateQty(item.id, item.qty + 1)}
+                          disabled={
+                            typeof item.maxQty === "number" &&
+                            item.qty >= item.maxQty
+                          }
                         >
                           <Plus />
                         </Button>
@@ -112,7 +242,9 @@ export default function CartPage() {
 
               <div className="flex justify-between">
                 <Button variant="outline">← Back to shop</Button>
-                <Button variant="ghost">Remove all</Button>
+                <Button variant="ghost" onClick={handleClearCart}>
+                  Remove all
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -135,15 +267,15 @@ export default function CartPage() {
               <div className="flex flex-col gap-2 text-sm">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
-                  <span>$1403.97</span>
+                  <span>${subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-red-500">
                   <span>Discount:</span>
-                  <span>- $60.00</span>
+                  <span>- ${discount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-green-600">
                   <span>Tax:</span>
-                  <span>+ $14.00</span>
+                  <span>+ ${tax.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -151,7 +283,7 @@ export default function CartPage() {
 
               <div className="flex justify-between font-semibold text-lg">
                 <span>Total:</span>
-                <span>$1357.97</span>
+                <span>${total.toFixed(2)}</span>
               </div>
 
               <Button className="w-full bg-green-600 hover:bg-green-700">
