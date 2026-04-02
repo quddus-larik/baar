@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,8 +37,16 @@ function getPrimaryPrice(prices) {
 }
 
 export default function CartPage() {
+  const router = useRouter();
   const [cartEntries, setCartEntries] = useState([]);
   const [productMap, setProductMap] = useState({});
+  const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
+  const [checkoutState, setCheckoutState] = useState({
+    loading: false,
+    error: "",
+    success: "",
+  });
 
   useEffect(() => {
     const entries = getCartItems();
@@ -136,6 +145,154 @@ export default function CartPage() {
 
   const handleClearCart = () => {
     setCartEntries(clearCart());
+  };
+
+  const handleCheckout = async () => {
+    if (checkoutState.loading) return;
+    if (!cartItems.length) {
+      setCheckoutState({
+        loading: false,
+        error: "Your cart is empty.",
+        success: "",
+      });
+      return;
+    }
+    if (!address.trim() || !phone.trim()) {
+      setCheckoutState({
+        loading: false,
+        error: "Please add your address and phone number.",
+        success: "",
+      });
+      return;
+    }
+
+    setCheckoutState({ loading: true, error: "", success: "" });
+
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user) {
+      setCheckoutState({
+        loading: false,
+        error: "Please sign in to place an order.",
+        success: "",
+      });
+      router.push("/sign-in");
+      return;
+    }
+
+    const authUser = authData.user;
+    const { error: userUpsertError } = await supabase
+      .from("users")
+      .upsert(
+        {
+          id: authUser.id,
+          email: authUser.email,
+          last_sign_in_at: new Date().toISOString(),
+        },
+        { onConflict: "id" }
+      );
+
+    if (userUpsertError) {
+      setCheckoutState({
+        loading: false,
+        error: userUpsertError.message,
+        success: "",
+      });
+      return;
+    }
+
+    const ids = cartItems.map((item) => item.id);
+    const { data: products, error: productsError } = await supabase
+      .from("products")
+      .select("id, stocks, sold")
+      .in("id", ids);
+
+    if (productsError) {
+      setCheckoutState({
+        loading: false,
+        error: productsError.message,
+        success: "",
+      });
+      return;
+    }
+
+    const productLookup = (products || []).reduce((acc, item) => {
+      acc[item.id] = item;
+      return acc;
+    }, {});
+
+    const outOfStock = cartItems.find((item) => {
+      const stock = productLookup[item.id]?.stocks ?? 0;
+      return item.qty > stock;
+    });
+
+    if (outOfStock) {
+      setCheckoutState({
+        loading: false,
+        error: "Some items are out of stock. Please update quantities.",
+        success: "",
+      });
+      return;
+    }
+
+    const { data: order, error: orderError } = await supabase
+      .from("orders")
+      .insert({
+        user_id: authUser.id,
+        total,
+        status: "placed",
+        address: address.trim(),
+        phone: phone.trim(),
+      })
+      .select("id")
+      .single();
+
+    if (orderError) {
+      setCheckoutState({
+        loading: false,
+        error: orderError.message,
+        success: "",
+      });
+      return;
+    }
+
+    const orderItems = cartItems.map((item) => ({
+      order_id: order.id,
+      product_id: item.id,
+      qty: item.qty,
+      price: item.price,
+    }));
+
+    const { error: itemsError } = await supabase
+      .from("order_items")
+      .insert(orderItems);
+
+    if (itemsError) {
+      setCheckoutState({
+        loading: false,
+        error: itemsError.message,
+        success: "",
+      });
+      return;
+    }
+
+    for (const item of cartItems) {
+      const current = productLookup[item.id];
+      if (!current) continue;
+      const nextStocks = Math.max(0, (current.stocks ?? 0) - item.qty);
+      const nextSold = (current.sold ?? 0) + item.qty;
+      await supabase
+        .from("products")
+        .update({ stocks: nextStocks, sold: nextSold })
+        .eq("id", item.id);
+    }
+
+    setCartEntries(clearCart());
+    setCheckoutState({
+      loading: false,
+      error: "",
+      success: "Order placed successfully.",
+    });
+    router.push("/orders");
   };
 
   return (
@@ -286,9 +443,37 @@ export default function CartPage() {
                 <span>${total.toFixed(2)}</span>
               </div>
 
-              <Button className="w-full bg-green-600 hover:bg-green-700">
-                Checkout
-              </Button>
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Input
+                    placeholder="Delivery address"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                  />
+                  <Input
+                    placeholder="Phone number"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                  />
+                </div>
+                <Button
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  onClick={handleCheckout}
+                  disabled={checkoutState.loading}
+                >
+                  {checkoutState.loading ? "Processing..." : "Checkout"}
+                </Button>
+                {checkoutState.error ? (
+                  <p className="text-sm text-destructive">
+                    {checkoutState.error}
+                  </p>
+                ) : null}
+                {checkoutState.success ? (
+                  <p className="text-sm text-emerald-600">
+                    {checkoutState.success}
+                  </p>
+                ) : null}
+              </div>
             </CardContent>
           </Card>
         </div>
