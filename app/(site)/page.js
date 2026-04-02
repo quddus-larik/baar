@@ -8,6 +8,7 @@ import { User } from "lucide-react";
 import { Camera } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase/client";
+import { Shirt } from "lucide-react";
 
 function getPrimaryPrice(prices) {
   if (!prices) return 0;
@@ -22,18 +23,22 @@ function getPrimaryPrice(prices) {
   return 0;
 }
 
-function getDiscountLabel(prices) {
-  if (!prices) return "-0%";
+function getDiscountPercent(prices) {
+  if (!prices) return 0;
   if (Array.isArray(prices)) {
     const first = prices.find((item) => item && item.discount !== undefined);
-    const discount = Number(first?.discount || 0);
-    return `-${Math.max(0, Math.round(discount))}%`;
+    return Number(first?.discount || 0);
   }
   if (typeof prices === "object") {
-    const discount = Number(prices.discount || 0);
-    return `-${Math.max(0, Math.round(discount))}%`;
+    return Number(prices.discount || 0);
   }
-  return "-0%";
+  return 0;
+}
+
+function getDiscountLabel(prices) {
+  const discount = getDiscountPercent(prices);
+  const normalized = Math.min(100, Math.max(0, Math.round(discount)));
+  return `-${normalized}%`;
 }
 
 function StartSection({ categories }) {
@@ -106,7 +111,9 @@ function DealsGrid({ items }) {
             ) : null}
           </div>
           <span>{itm.title}</span>
-          <Badge variant="destructive">{itm.discount}</Badge>
+          {itm.discountPercent > 0 ? (
+            <Badge variant="destructive">{itm.discount}</Badge>
+          ) : null}
         </Card>
       ))}
     </section>
@@ -215,14 +222,42 @@ function DealsGridElectronics({ items }) {
   );
 }
 
-function RecommendedItems({ items }){
-  return(
+function RecommendedItems() {
+  const [data, setData] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data: products, error: err } = await supabase.from("products").select("id, images, prices, name").limit(10);
+      if (err) {
+        setError(err);
+      } else {
+        setData(products || []);
+      }
+    };
+    load();
+  }, []);
+
+  if (error) {
+    return <>error loading</>
+  }
+  return (
     <section>
       <h1>Recommended Items</h1>
-      <div className="grid grid-cols-4">
-        <div>
-          
-        </div>
+      <div className="grid grid-cols-5 grid-rows-2">
+        {
+          data.map((itm) => (
+            <Card key={itm.id}>
+              <CardContent>
+                <div className="w-full">
+                  <img className="h-20" src={itm.images[0]} alt={itm.name} />
+                </div>
+                <span>{itm.prices[0]?.price}</span>
+                <span>{itm.name}</span>
+              </CardContent>
+            </Card>
+          ))
+        }
       </div>
     </section>
   )
@@ -253,6 +288,7 @@ export default function Home() {
         id: item.id,
         title: item.name || "Product",
         price: getPrimaryPrice(item.prices),
+        discountPercent: getDiscountPercent(item.prices),
         discount: getDiscountLabel(item.prices),
         image: Array.isArray(item.images) ? item.images[0] : null,
       }));
@@ -270,6 +306,7 @@ export default function Home() {
       <DealsGrid items={dealItems} />
       <DealsGridHomes items={homeItems} />
       <DealsGridElectronics items={homeItems} />
+      <RecommendedItems />
     </div>
   );
 }

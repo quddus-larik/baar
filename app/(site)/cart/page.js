@@ -36,6 +36,23 @@ function getPrimaryPrice(prices) {
   return 0;
 }
 
+function getDiscountPercent(prices) {
+  if (!prices) return 0;
+  if (Array.isArray(prices)) {
+    const first = prices.find((item) => item && item.discount !== undefined);
+    return Number(first?.discount || 0);
+  }
+  if (typeof prices === "object") {
+    return Number(prices.discount || 0);
+  }
+  return 0;
+}
+
+function clampPercent(value) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(100, Math.max(0, value));
+}
+
 export default function CartPage() {
   const router = useRouter();
   const [cartEntries, setCartEntries] = useState([]);
@@ -76,6 +93,7 @@ export default function CartPage() {
           title: item.name || "Product",
           image,
           price: getPrimaryPrice(item.prices),
+          discountPercent: clampPercent(getDiscountPercent(item.prices)),
           maxQty:
             typeof item.stocks === "number" && Number.isFinite(item.stocks)
               ? Math.max(0, Math.floor(item.stocks))
@@ -97,6 +115,10 @@ export default function CartPage() {
       price:
         productMap[entry.id]?.price ??
         (typeof entry.price === "number" ? entry.price : 0),
+      discountPercent: clampPercent(
+        productMap[entry.id]?.discountPercent ??
+          (typeof entry.discount === "number" ? entry.discount : 0)
+      ),
       maxQty: productMap[entry.id]?.maxQty ?? null,
     }));
   }, [cartEntries, productMap]);
@@ -124,7 +146,13 @@ export default function CartPage() {
       0
     );
   }, [cartItems]);
-  const discount = 0;
+  const discount = useMemo(() => {
+    return cartItems.reduce((sum, item) => {
+      const percent = clampPercent(item.discountPercent);
+      const lineTotal = Number(item.price || 0) * Number(item.qty || 0);
+      return sum + lineTotal * (percent / 100);
+    }, 0);
+  }, [cartItems]);
   const tax = 0;
   const total = subtotal - discount + tax;
 
