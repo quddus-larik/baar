@@ -156,6 +156,7 @@ export default function Page() {
     details: detailsKeys.reduce((acc, key) => ({ ...acc, [key]: "" }), {}),
     features: [""],
     shipping_price: "",
+    discount: "",
     category_id: "",
     brand_ids: [],
   })
@@ -224,7 +225,7 @@ export default function Page() {
       const { data, error: productError } = await supabase
         .from("products")
         .select(
-          "id, name, images, description_mdx, prices, stocks, sold, details, features, shipping_price, category_id"
+          "id, name, images, description_mdx, prices, stocks, sold, details, features, shipping_price, discount, category_id"
         )
         .eq("id", productId)
         .single()
@@ -262,6 +263,7 @@ export default function Page() {
         details: normalizeDetails(data.details),
         features: normalizeFeatures(data.features),
         shipping_price: data.shipping_price ?? "",
+        discount: data.discount ?? "",
         category_id: data.category_id || "",
         brand_ids: (brandRows || []).map((row) => row.brand_id),
       })
@@ -452,6 +454,7 @@ export default function Page() {
       features: buildStringArray(form.features),
       shipping_price:
         form.shipping_price === "" ? 0 : Number(form.shipping_price),
+      discount: form.discount || null,
       category_id: form.category_id || null,
     }
 

@@ -132,6 +132,12 @@ export const inputFields = [
       min: 0,
       step: "0.01",
     },
+    {
+      name: "discount",
+      label: "Discount",
+      placeholder: "e.g. 10% or 200 off",
+      type: "text",
+    },
     // {
     //   name: "category_id",
     //   label: "Category ID (uuid)",

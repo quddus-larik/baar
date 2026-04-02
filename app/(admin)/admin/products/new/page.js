@@ -154,6 +154,7 @@ export default function Page() {
     details: detailsKeys.reduce((acc, key) => ({ ...acc, [key]: "" }), {}),
     features: [""],
     shipping_price: "",
+    discount: "",
     category_id: "",
     brand_ids: [],
     created_at: "",
@@ -382,6 +383,7 @@ export default function Page() {
       features: buildStringArray(form.features),
       shipping_price:
         form.shipping_price === "" ? 0 : Number(form.shipping_price),
+      discount: form.discount || null,
       category_id: form.category_id || null,
       created_at: form.created_at || null,
       updated_at: form.updated_at || null,

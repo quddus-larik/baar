@@ -51,7 +51,7 @@ export default function Page() {
 
     const { data, error: fetchError } = await supabase
       .from("products")
-      .select("id, name, sold, stocks, images, category_id, shipping_price, categories(name)")
+      .select("id, name, sold, stocks, images, category_id, shipping_price, discount, categories(name)")
 
     if (fetchError) {
       setError(fetchError.message)
@@ -238,6 +238,9 @@ export default function Page() {
                   <Badge variant={itm.stocks > 0 ? "secondary" : "destructive"}>
                     {itm.stocks > 0 ? "In stock" : "Out of stock"}
                   </Badge>
+                  {itm.discount ? (
+                    <Badge variant="outline">Discount: {itm.discount}</Badge>
+                  ) : null}
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-xs text-muted-foreground">

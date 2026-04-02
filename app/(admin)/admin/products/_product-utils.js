@@ -20,7 +20,9 @@ function slugify(text) {
 }
 
 function toNumberOrString(value) {
-  const trimmed = value.trim()
+  if (value === null || value === undefined) return ""
+  if (typeof value === "number" || typeof value === "boolean") return value
+  const trimmed = String(value).trim()
   if (trimmed === "") return ""
   if (trimmed === "true") return true
   if (trimmed === "false") return false

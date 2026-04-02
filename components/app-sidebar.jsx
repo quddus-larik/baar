@@ -40,8 +40,15 @@ const data = {
       ),
     },
     {
+      title: "Orders",
+      url: "/admin/orders",
+      icon: (
+        <FileTextIcon />
+      ),
+    },
+    {
       title: "Analytics",
-      url: "#",
+      url: "/admin/analytics",
       icon: (
         <ChartBarIcon />
       ),
