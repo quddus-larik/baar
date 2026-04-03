@@ -59,10 +59,10 @@ export function AppSidebar(props) {
   }, []);
 
   const primaryItems = [
-    { label: "Home", icon: Home, href: "#" },
-    { label: "Categories", icon: List, href: "#" },
+    { label: "Home", icon: Home, href: "/" },
+    { label: "Categories", icon: List, href: "/products" },
     { label: "Favorites", icon: Heart, href: "#" },
-    { label: "My orders", icon: ShoppingBag, href: "#" },
+    { label: "My orders", icon: ShoppingBag, href: "orders" },
   ];
 
   const supportItems = [
