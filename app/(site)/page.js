@@ -414,7 +414,7 @@ export default function Home() {
       const { data: homeProducts } = await supabase
         .from("products")
         .select("id,name,prices,images,discount,categories!inner(name)")
-        .in("categories.name", ["Home", "mens", "clothes","Cameras"])
+        .in("categories.name", ["Homes", "mens", "clothes","Cameras","mobiles"])
         .order("created_at", { ascending: false })
         .limit(8);
 
