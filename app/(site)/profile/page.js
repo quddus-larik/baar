@@ -34,7 +34,7 @@ function ProfilePage() {
 
       const { data: profile, error: profileError } = await supabase
         .from("users")
-        .select("id,email,created_at,last_sign_in_at")
+        .select("id,email,created_at,last_sign_in_at,role")
         .eq("id", authUser.id)
         .single()
 
@@ -122,6 +122,11 @@ function ProfilePage() {
               </div>
             </div>
           </div>
+          {state.profile?.role === "admin" ? (
+            <Button asChild className="w-full">
+              <Link href="/admin/analytics">Go to Admin Panel</Link>
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             className="w-full"

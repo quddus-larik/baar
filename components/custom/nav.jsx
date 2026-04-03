@@ -77,7 +77,8 @@ export function Navbar() {
     const handleClickOutside = (event) => {
       const desktopEl = desktopSearchRef.current;
       const mobileEl = mobileSearchRef.current;
-      const clickedInsideDesktop = desktopEl && desktopEl.contains(event.target);
+      const clickedInsideDesktop =
+        desktopEl && desktopEl.contains(event.target);
       const clickedInsideMobile = mobileEl && mobileEl.contains(event.target);
       if (!clickedInsideDesktop && !clickedInsideMobile) {
         setSearchResults([]);
@@ -94,7 +95,11 @@ export function Navbar() {
   const navData = {
     navItems: [
       { title: "Profile", href: "/profile", icon: <User size={20} /> },
-      { title: "Message", href: "/messages", icon: <MessageSquare size={20} /> },
+      {
+        title: "Message",
+        href: "/messages",
+        icon: <MessageSquare size={20} />,
+      },
       { title: "Orders", href: "/orders", icon: <Heart size={20} /> },
       { title: "My Cart", href: "/cart", icon: <ShoppingCart size={20} /> },
     ],
@@ -105,10 +110,10 @@ export function Navbar() {
       {/* ================= DESKTOP NAVBAR ================= */}
       <div className="hidden md:flex h-[86px] px-24 bg-accent py-4 items-center justify-between gap-20">
         {/* Logo */}
-        <div className="flex items-center gap-2 shrink-0">
+        <Link className="flex items-center gap-2 shrink-0" href={"/"}>
           <img src="/logo/elogo.svg" alt="logo" className="h-10" />
           <p className="text-2xl font-semibold">Brand</p>
-        </div>
+        </Link>
 
         {/* Search */}
         <div className="w-full max-w-2xl relative" ref={desktopSearchRef}>
@@ -122,7 +127,10 @@ export function Navbar() {
               }}
             />
 
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <Select
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
+            >
               <SelectTrigger className="w-[150px]">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
@@ -153,7 +161,10 @@ export function Navbar() {
               {searchError}
             </div>
           ) : null}
-          {!searchLoading && !searchError && searchTerm.trim() && searchResults.length > 0 ? (
+          {!searchLoading &&
+          !searchError &&
+          searchTerm.trim() &&
+          searchResults.length > 0 ? (
             <div className="absolute z-20 mt-1 w-full bg-background border rounded-md overflow-hidden">
               {searchResults.map((item) => (
                 <Link
@@ -181,9 +192,7 @@ export function Navbar() {
         <div className="flex items-center gap-6">
           {navData.navItems.map((item) => (
             <Link key={item.title} href={item.href}>
-              <div
-                className="flex flex-col items-center text-sm cursor-pointer hover:text-primary"
-              >
+              <div className="flex flex-col items-center text-sm cursor-pointer hover:text-primary">
                 {item.icon}
                 <span>{item.title}</span>
               </div>
@@ -247,7 +256,10 @@ export function Navbar() {
               {searchError}
             </div>
           ) : null}
-          {!searchLoading && !searchError && searchTerm.trim() && searchResults.length > 0 ? (
+          {!searchLoading &&
+          !searchError &&
+          searchTerm.trim() &&
+          searchResults.length > 0 ? (
             <div className="absolute z-20 mt-1 w-full bg-background border rounded-md overflow-hidden">
               {searchResults.map((item) => (
                 <Link

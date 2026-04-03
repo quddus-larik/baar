@@ -26,10 +26,10 @@ const data = {
   },
   navMain: [
     {
-      title: "Dashboard",
-      url: "#",
+      title: "Analytics",
+      url: "/admin/analytics",
       icon: (
-        <LayoutDashboardIcon />
+        <ChartBarIcon />
       ),
     },
     {
@@ -46,13 +46,6 @@ const data = {
         <FileTextIcon />
       ),
     },
-    {
-      title: "Analytics",
-      url: "/admin/analytics",
-      icon: (
-        <ChartBarIcon />
-      ),
-    }
   ],
   navClouds: [
     {
@@ -153,10 +146,11 @@ export function AppSidebar({
       <SidebarContent>
         <NavMain items={data.navMain} />
         {/* <NavDocuments items={data.documents} /> */}
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        {/* <NavUser user={data.user} /> */}
+        <span>Admin Panel</span>
       </SidebarFooter>
     </Sidebar>
   );

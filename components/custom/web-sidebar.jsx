@@ -22,9 +22,41 @@ import {
   ShoppingBag,
   Users,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import Link from "next/link";
 
 export function AppSidebar(props) {
   const { toggleSidebar } = useSidebar();
+  const [userEmail, setUserEmail] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (!isMounted) return;
+      if (error || !data?.user) {
+        setUserEmail(null);
+      } else {
+        setUserEmail(data.user.email ?? null);
+      }
+    };
+
+    loadUser();
+
+    const { data: { subscription } = {} } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!isMounted) return;
+        setUserEmail(session?.user?.email ?? null);
+      }
+    );
+
+    return () => {
+      isMounted = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   const primaryItems = [
     { label: "Home", icon: Home, href: "#" },
@@ -49,13 +81,12 @@ export function AppSidebar(props) {
     <Sidebar variant="inset" className="md:hidden" {...props}>
       <SidebarHeader>
         <div className="flex items-center justify-between px-2 py-1">
-          <button
-            type="button"
-            onClick={toggleSidebar}
+          <Link
+            href={userEmail ? "/profile" : "/sign-in"}
             className="text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            Sign in | Register
-          </button>
+            {userEmail ?? "Sign in | Register"}
+          </Link>
           <button
             type="button"
             onClick={toggleSidebar}
